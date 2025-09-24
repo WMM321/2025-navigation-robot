@@ -15,5 +15,6 @@
 #include "wmm_lqtb6612.h"
 #include "servo.h"
 #include "control.h"
+#include "DX-GP-10.h"
 
 #endif

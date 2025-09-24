@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"*.java": "java",
+			"zf_common_headfile.h": "c"
+		},
+		"Codegeex.RepoIndex": true
+	}
+}

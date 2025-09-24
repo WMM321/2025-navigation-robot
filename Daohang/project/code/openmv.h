@@ -5,7 +5,7 @@
 #include "zf_common_headfile.h"
 
 // 定义OpenMV使用的串口配置
-#define OPENMV_UART             (UART_1)        // OpenMV使用串口2
+#define OPENMV_UART             (UART_1)        // OpenMV使用串口1
 #define OPENMV_UART_BAUD        (115200)       // 波特率115200
 #define OPENMV_TX            UART1_TX_A8     // 发送引脚
 #define OPENMV_RX            UART1_RX_A9     // 接收引脚

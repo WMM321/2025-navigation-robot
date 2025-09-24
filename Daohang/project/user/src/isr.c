@@ -40,6 +40,8 @@ volatile int16 Encoder_Speed_R; // 右轮编码器速度
 
 volatile uint32 Encoder_jifen = 0; // 编码器计数总和
 
+extern volatile uint8 GP10_uart_flag; // GPS数据接收标志位
+
 void TIMA0_IRQHandler(void) // 已经用于TB6612的PWM输出
 {
   pit_callback_list[0](0, pit_callback_ptr_list[0]);
@@ -53,9 +55,9 @@ void TIMA1_IRQHandler(void) // 用于舵机pwm输出
 void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
 {
   pit_callback_list[2](0, pit_callback_ptr_list[2]);
+
   KEY_Scan(); // 扫描按键状态
   // 编码器计数定时器中断处理函数
-
   Encoder_Speed_R = Encoder_Count_A;
   Encoder_Count_A = 0;
   Encoder_Speed_L = Encoder_Count_B;
@@ -64,12 +66,17 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
-void TIMG6_IRQHandler(void)
+void TIMG6_IRQHandler(void)// 50ms
 {
   pit_callback_list[3](0, pit_callback_ptr_list[3]);
+  if(GP10_uart_flag == 1)
+  {
+    GP10_uart_flag = 0;
+          GP10_DataProcess(); // 处理GPS数据
+  }
 }
 
-void TIMG7_IRQHandler(void)
+void TIMG7_IRQHandler(void) // 50ms
 {
   pit_callback_list[4](0, pit_callback_ptr_list[4]);
 
@@ -99,6 +106,7 @@ void TIMG7_IRQHandler(void)
                      // 满足指定圈数，蜂鸣器加停车，
     }
   }
+
 
   // Motor_Out(Velocity_A(TargetSpeed_L, Encoder_Speed_L), Velocity_B(TargetSpeed_R, Encoder_Speed_R)); // 输出电机速度
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R);  // 打印调试信息
@@ -163,18 +171,31 @@ void UART1_IRQHandler(void)
   DL_UART_clearInterruptStatus(UART1, UART1->CPU_INT.RIS);
 }
 
+/**
+ * @brief UART2中断处理函数
+ *
+ * 该函数处理UART2的所有中断事件，包括发送完成(TX)和接收完成(RX)中断。
+ * 根据不同的中断类型，调用相应的回调函数进行处理。
+ *
+ * @param void 无参数
+ * @return void 无返回值
+ *
+ * @note 该函数是中断服务程序，由硬件自动调用
+ * @note 中断处理完成后会清除中断标志位
+ */
 void UART2_IRQHandler(void)
 {
   switch (DL_UART_getPendingInterrupt(UART2))
   {
-  case DL_UART_IIDX_TX:
+  case DL_UART_IIDX_TX: // 发送中断，表示数据发送完成
   {
-    uart_callback_list[2](UART_INTERRUPT_STATE_TX, uart_callback_ptr_list[2]);
+    uart_callback_list[2](UART_INTERRUPT_STATE_TX, uart_callback_ptr_list[2]); // 调用发送完成回调函数
   }
   break;
-  case DL_UART_IIDX_RX:
+  case DL_UART_IIDX_RX: // 接收中断，表示数据接收完成
   {
     uart_callback_list[2](UART_INTERRUPT_STATE_RX, uart_callback_ptr_list[2]);
+    GP10_uart_callback(); // 调用接收完成回调函数
   }
   break;
 

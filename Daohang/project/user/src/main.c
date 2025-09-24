@@ -46,19 +46,19 @@ void user_init(void)
     tft180_init(); // TFT 初始化
     TB6612_init(); // 电机驱动初始化
 
-    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL);  // 编码器计数定时器初始化,暂定50ms
+    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL); // 编码器计数定时器初始化,暂定50ms
     pit_ms_init(PIT_TIM_G7, 50, NULL, NULL); // 暂定50ms
+    pit_ms_init(PIT_TIM_G6, 50, NULL, NULL); // 处理GPS数据，暂定50ms
 
-     openmv_uart_init(); // 初始化OpenMV通信
+    openmv_uart_init(); // 初始化OpenMV通信
+    GP10_Init();        // 初始化DX-GP-10
 
     gpio_init(LED, GPO, GPIO_HIGH, GPO_PUSH_PULL); // 初始化LED引脚为输出
 
     LF04_Init(); // 循迹模块
     KEY_Init();  // 初始化按键
+
     // servo_init(); // 舵机初始化
-    // interrupt_set_priority(TIMA0_INT_IRQn, 0); // 设置PIT0优先级为最高
-    // interrupt_set_priority(TIMG0_INT_IRQn, 1); // 设置PIT0优先级为最高
-    // interrupt_set_priority(UART0_INT_IRQn, 7); // 设置PIT0优先级为最高
 
     system_delay_ms(100);
     printf("Hello MSPM0G3507!!!\r\n");
@@ -97,11 +97,6 @@ int main(void)
 
     system_delay_ms(500);
 
-    // targetSpeedA = 750;
-
-    // pwm_set_duty(SERVO_X_PWM, targetSpeedA); // 250-1250
-    // pwm_set_duty(SERVO_Y_PWM, targetSpeedA);
-    // system_delay_ms(3000); 
     while (true)
     {
 
@@ -113,7 +108,7 @@ int main(void)
         // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Speed_L, Encoder_Speed_R); // 打印编码器速度到调试串口
         // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Count_A, Encoder_Count_B); // 打印编码器速度到调试串口
         // TEST();
-
+        // GP10_DataProcess();
         system_delay_ms(500);
         gpio_toggle_level(LED); // 切换LED状态
     }
