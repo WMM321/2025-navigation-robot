@@ -55,8 +55,8 @@ void user_init(void)
 
     gpio_init(LED, GPO, GPIO_HIGH, GPO_PUSH_PULL); // 初始化LED引脚为输出
 
-    LF04_Init(); // 循迹模块
-    KEY_Init();  // 初始化按键
+    // LF04_Init(); // 循迹模块
+    // KEY_Init();  // 初始化按键
 
     // servo_init(); // 舵机初始化
 
@@ -108,7 +108,11 @@ int main(void)
         // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Speed_L, Encoder_Speed_R); // 打印编码器速度到调试串口
         // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Count_A, Encoder_Count_B); // 打印编码器速度到调试串口
         // TEST();
-        // GP10_DataProcess();
+
+        
+        GP10_DataDisplay();
+
+
         system_delay_ms(500);
         gpio_toggle_level(LED); // 切换LED状态
     }

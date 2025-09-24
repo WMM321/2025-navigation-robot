@@ -40,8 +40,6 @@ volatile int16 Encoder_Speed_R; // 右轮编码器速度
 
 volatile uint32 Encoder_jifen = 0; // 编码器计数总和
 
-extern volatile uint8 GP10_uart_flag; // GPS数据接收标志位
-
 void TIMA0_IRQHandler(void) // 已经用于TB6612的PWM输出
 {
   pit_callback_list[0](0, pit_callback_ptr_list[0]);
@@ -56,7 +54,7 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
 {
   pit_callback_list[2](0, pit_callback_ptr_list[2]);
 
-  KEY_Scan(); // 扫描按键状态
+  // KEY_Scan(); // 扫描按键状态
   // 编码器计数定时器中断处理函数
   Encoder_Speed_R = Encoder_Count_A;
   Encoder_Count_A = 0;
@@ -66,14 +64,11 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
-void TIMG6_IRQHandler(void)// 50ms
+void TIMG6_IRQHandler(void) // 50ms
 {
   pit_callback_list[3](0, pit_callback_ptr_list[3]);
-  if(GP10_uart_flag == 1)
-  {
-    GP10_uart_flag = 0;
-          GP10_DataProcess(); // 处理GPS数据
-  }
+
+  // GP10_DataDisplay(); // 显示GPS数据
 }
 
 void TIMG7_IRQHandler(void) // 50ms
@@ -85,28 +80,30 @@ void TIMG7_IRQHandler(void) // 50ms
   // printf("TaTbEaEb:%d,%d,%d,%d\n", tempa, tempb, Encoder_Speed_L, Encoder_Speed_R);                 // 打印调试信息
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R); // 打印调试信息
 
+  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
+
   //   int start_car_flag = 1; // 发车标志置位/////////////////////////////////////////////////
 
-  if (start_car_flag == 1)
-  {
-    if (zhijiao_flag != 0)
-    {
-      system_delay_ms(50); // 延时50ms
-      zhijiao_flag = 0;
-      Track_LF04();
-    }
-    else
-    {
-      Track_LF04();
-    }
-    if (zhijaio_count >= laps_count * 4)
-    // if (zhijaio_count >= 16)
-    {
-      TB6612_stop(); // 停止电机输出
-                     // 满足指定圈数，蜂鸣器加停车，
-    }
-  }
-
+  // if (start_car_flag == 1)
+  // {
+  //   if (zhijiao_flag != 0)
+  //   {
+  //     system_delay_ms(50); // 延时50ms
+  //     zhijiao_flag = 0;
+  //     Track_LF04();
+  //   }
+  //   else
+  //   {
+  //     Track_LF04();
+  //   }
+  //   if (zhijaio_count >= laps_count * 4)
+  //   // if (zhijaio_count >= 16)
+  //   {
+  //     TB6612_stop(); // 停止电机输出
+  //                    // 满足指定圈数，蜂鸣器加停车，
+  //   }
+  // }
+  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
 
   // Motor_Out(Velocity_A(TargetSpeed_L, Encoder_Speed_L), Velocity_B(TargetSpeed_R, Encoder_Speed_R)); // 输出电机速度
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R);  // 打印调试信息
