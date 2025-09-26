@@ -37,27 +37,32 @@
 
 // **************************** 代码区域 ****************************
 
-#define LED (B22)
-int temp = 200;
+#define LED (B22) // 板载LED
 
 void user_init(void)
 {
-    // vofa_module_init(); // 无线串口模块初始化
-    tft180_init(); // TFT 初始化
-    TB6612_init(); // 电机驱动初始化
 
-    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL); // 编码器计数定时器初始化,暂定50ms
-    pit_ms_init(PIT_TIM_G7, 50, NULL, NULL); // 暂定50ms
-    pit_ms_init(PIT_TIM_G6, 50, NULL, NULL); // 处理GPS数据，暂定50ms
-
-    openmv_uart_init(); // 初始化OpenMV通信
-    GP10_Init();        // 初始化DX-GP-10
-
+    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL);       // 编码器计数定时器初始化,暂定50ms
+    pit_ms_init(PIT_TIM_G7, 50, NULL, NULL);       // 暂定50ms
+    pit_ms_init(PIT_TIM_G6, 100, NULL, NULL);      // 处理GPS数据，暂定50ms
     gpio_init(LED, GPO, GPIO_HIGH, GPO_PUSH_PULL); // 初始化LED引脚为输出
 
+    openmv_uart_init(); // 初始化OpenMV通信
+    tft180_init();      // TFT 初始化
+    TB6612_init();      // 电机驱动初始化
+
+    GP10_Init(); // 初始化DX-GP-10
+
+    gpio_set_level(LED, 1); // 切换LED状态
+    ps2_init();             // PS2手柄初始化
+    system_delay_ms(1000);  // 等待手柄初始化完成
+    ps2_set_init();         // 配置手柄为模拟模式
+    system_delay_ms(1000);  // 等待手柄初始化完成
+    gpio_toggle_level(LED); // 切换LED状态
+
+    // vofa_module_init(); // 无线串口模块初始化
     // LF04_Init(); // 循迹模块
     // KEY_Init();  // 初始化按键
-
     // servo_init(); // 舵机初始化
 
     system_delay_ms(100);
@@ -94,24 +99,20 @@ int main(void)
     clock_init(SYSTEM_CLOCK_80M); // 时钟配置及系统初始化<务必保留>
     debug_init();                 // 调试串口信息初始化
     user_init();                  // 用户代码初始化
+    // gpio_set_level(LED, GPIO_LOW);
 
-    system_delay_ms(500);
+    // system_delay_ms(500);
 
     while (true)
     {
+        // // ps2手柄测试
+        // ps2_test();
 
-        // tft180_show_string(0, 0, "zhijaio_count");  // 在TFT屏幕上显示字符串
-        // tft180_show_int(0, 20, zhijaio_count, 4);   // 显示直角弯计数
-        // tft180_show_string(0, 40, "ES_A--B");       // 在TFT屏幕上显示字符串
-        // tft180_show_int(0, 60, Encoder_Speed_L, 4); // 显示编码器A速度
-        // tft180_show_int(0, 80, Encoder_Speed_R, 4); // 显示编码器B速度
-        // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Speed_L, Encoder_Speed_R); // 打印编码器速度到调试串口
-        // printf("ESpeed_A, ESpeed_B: %d, %d\r\n", Encoder_Count_A, Encoder_Count_B); // 打印编码器速度到调试串口
         // TEST();
-
-        
-        GP10_DataDisplay();
-
+   
+    
+    
+        // GP10_DataDisplay();
 
         system_delay_ms(500);
         gpio_toggle_level(LED); // 切换LED状态

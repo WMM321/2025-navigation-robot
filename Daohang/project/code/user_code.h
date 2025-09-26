@@ -5,7 +5,7 @@
 
 #include "isr.h"
 
-#include "mymath.h"
+
 #include "key.h"
 #include "tuoluoyi.h"
 #include "wirelessuart.h"
@@ -14,7 +14,7 @@
 #include "openmv.h"
 #include "wmm_lqtb6612.h"
 #include "servo.h"
-#include "control.h"
 #include "DX-GP-10.h"
+#include "pstwo.h"
 
 #endif

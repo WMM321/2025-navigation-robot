@@ -204,7 +204,7 @@ void GP10_Init(void)
     uart_init(GP10_UART_INDEX, GP10_UART_BUAD_RATE, GP10_UART_TX_PIN, GP10_UART_RX_PIN);
     uart_set_interrupt_config(GP10_UART_INDEX, UART_INTERRUPT_CONFIG_RX_ENABLE); // 使能接收中断
     // 串口发送初始命令
-    uart_write_string(GP10_UART_INDEX, "$PCAS03,0,0,0,0,1,0,0,0,0,0,,,0,0*03\r\n");
+    // uart_write_string(GP10_UART_INDEX, "$PCAS03,0,0,0,0,1,0,0,0,0,0,,,0,0*03\r\n");
 }
 
 //-------------------------------------------------------------------------------------------------------------------
@@ -224,7 +224,6 @@ void GP10_DataDisplay(void)
         ////////////////////////////////////////////////////////////////////////////////////////////
         // 屏幕显示GNRMC数据
         printf("GNRMC--ok\r\n");
-
 
         tft180_clear(); // 清屏
         tft180_show_string(0, 5, "GNRMC:"); // 显示GNRMC数据

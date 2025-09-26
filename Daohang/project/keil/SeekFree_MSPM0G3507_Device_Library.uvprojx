@@ -415,11 +415,6 @@
               <FilePath>..\code\wmm_lqtb6612.c</FilePath>
             </File>
             <File>
-              <FileName>control.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\control.c</FilePath>
-            </File>
-            <File>
               <FileName>key.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\code\key.c</FilePath>
@@ -430,19 +425,9 @@
               <FilePath>..\code\LF04.c</FilePath>
             </File>
             <File>
-              <FileName>mymath.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\mymath.c</FilePath>
-            </File>
-            <File>
               <FileName>openmv.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\code\openmv.c</FilePath>
-            </File>
-            <File>
-              <FileName>pwm.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\pwm.c</FilePath>
             </File>
             <File>
               <FileName>servo.c</FileName>
@@ -465,14 +450,14 @@
               <FilePath>..\code\wirelessuart.c</FilePath>
             </File>
             <File>
-              <FileName>pid.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\pid.c</FilePath>
-            </File>
-            <File>
               <FileName>DX-GP-10.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\code\DX-GP-10.c</FilePath>
+            </File>
+            <File>
+              <FileName>pstwo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\code\pstwo.c</FilePath>
             </File>
           </Files>
         </Group>

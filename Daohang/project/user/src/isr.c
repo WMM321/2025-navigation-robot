@@ -61,6 +61,13 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   Encoder_Speed_L = Encoder_Count_B;
   Encoder_Count_B = 0;
 
+  PS2_KEY = ps2_data_key();
+  PS2_LX = ps2_anolog_data(PSS_LX);
+  PS2_LY = ps2_anolog_data(PSS_LY);
+  PS2_RX = ps2_anolog_data(PSS_RX);
+  PS2_RY = ps2_anolog_data(PSS_RY);
+  printf("PS2_LX: %d, PS2_LY: %d, PS2_RX: %d, PS2_RY: %d, PS2_KEY: %d\n",PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY);
+
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
@@ -70,7 +77,7 @@ void TIMG6_IRQHandler(void) // 50ms
 
   // GP10_DataDisplay(); // 显示GPS数据
 }
-
+  int motor_L, motor_R;                     // 左右电机输出值
 void TIMG7_IRQHandler(void) // 50ms
 {
   pit_callback_list[4](0, pit_callback_ptr_list[4]);
@@ -79,31 +86,53 @@ void TIMG7_IRQHandler(void) // 50ms
 
   // printf("TaTbEaEb:%d,%d,%d,%d\n", tempa, tempb, Encoder_Speed_L, Encoder_Speed_R);                 // 打印调试信息
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R); // 打印调试信息
+  // -------------------------------------------------PS2遥控函数-------------------------------------------------
+  // 有效的PS2数据
+  int temp_LY = (127 - PS2_LY) * PS2_speed; // 速度控制
+  int temp_LX = (128 - PS2_LX) * PS2_turn;  // 转向控制
 
-  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
+  // 添加饱和处理，防止超出范围
+  motor_L = temp_LY - temp_LX;
+  motor_R = temp_LY + temp_LX;
 
+  // 限制电机输出在有效范围内 (-10000 到 10000)
+  if (motor_L > 10000)
+    motor_L = 10000;
+  if (motor_L < -10000)
+    motor_L = -10000;
+  if (motor_R > 10000)
+    motor_R = 10000;
+  if (motor_R < -10000)
+    motor_R = -10000;
+
+  printf("motor_L: %d, motor_R: %d\n", motor_L, motor_R);
+  Motor_Out(motor_L, motor_R);
+  // -------------------------------------------------PS2遥控函数------------------------------------------------
+
+  /*  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
   //   int start_car_flag = 1; // 发车标志置位/////////////////////////////////////////////////
 
-  // if (start_car_flag == 1)
-  // {
-  //   if (zhijiao_flag != 0)
-  //   {
-  //     system_delay_ms(50); // 延时50ms
-  //     zhijiao_flag = 0;
-  //     Track_LF04();
-  //   }
-  //   else
-  //   {
-  //     Track_LF04();
-  //   }
-  //   if (zhijaio_count >= laps_count * 4)
-  //   // if (zhijaio_count >= 16)
-  //   {
-  //     TB6612_stop(); // 停止电机输出
-  //                    // 满足指定圈数，蜂鸣器加停车，
-  //   }
-  // }
-  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
+   // if (start_car_flag == 1)
+   // {
+   //   if (zhijiao_flag != 0)
+   //   {
+   //     system_delay_ms(50); // 延时50ms
+   //     zhijiao_flag = 0;
+   //     Track_LF04();
+   //   }
+   //   else
+   //   {
+   //     Track_LF04();
+   //   }
+   //   if (zhijaio_count >= laps_count * 4)
+   //   // if (zhijaio_count >= 16)
+   //   {
+   //     TB6612_stop(); // 停止电机输出
+   //                    // 满足指定圈数，蜂鸣器加停车，
+   //   }
+   // }
+   /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
+   */
 
   // Motor_Out(Velocity_A(TargetSpeed_L, Encoder_Speed_L), Velocity_B(TargetSpeed_R, Encoder_Speed_R)); // 输出电机速度
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R);  // 打印调试信息

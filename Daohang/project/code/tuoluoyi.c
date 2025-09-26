@@ -1,5 +1,4 @@
 #include "zf_common_headfile.h"
-#include "mymath.h"
 #include "tuoluoyi.h"
 
 float tuoluoyi_sum=0;

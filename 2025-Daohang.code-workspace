@@ -7,7 +7,9 @@
 	"settings": {
 		"files.associations": {
 			"*.java": "java",
-			"zf_common_headfile.h": "c"
+			"*.log": "Log",
+			"zf_common_headfile.h": "c",
+			"pstwo.h": "c"
 		},
 		"Codegeex.RepoIndex": true
 	}
