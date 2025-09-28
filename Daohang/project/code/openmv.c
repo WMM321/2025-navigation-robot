@@ -39,7 +39,7 @@ void openmv_uart_init(void)
     uart_set_callback(OPENMV_UART, openmv_uart_rx_interrupt, NULL);                     // 设置中断回调
     
     // 发送初始化成功信息
-    uart_write_string(DEBUG_UART_INDEX, "OpenMV UART Init Success\r\n");
+    // uart_write_string(DEBUG_UART_INDEX, "OpenMV UART Init Success\r\n");
 }
 
 //-------------------------------------------------------------------------------------------------------------------

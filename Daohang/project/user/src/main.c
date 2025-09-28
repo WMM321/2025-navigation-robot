@@ -41,10 +41,10 @@
 
 void user_init(void)
 {
-
+    printf("user_init\r\n");                       // 用户代码初始化
     pit_ms_init(PIT_TIM_G0, 50, NULL, NULL);       // 编码器计数定时器初始化,暂定50ms
     pit_ms_init(PIT_TIM_G7, 50, NULL, NULL);       // 暂定50ms
-    pit_ms_init(PIT_TIM_G6, 100, NULL, NULL);      // 处理GPS数据，暂定50ms
+    pit_ms_init(PIT_TIM_G6, 50, NULL, NULL);       // 暂定50ms
     gpio_init(LED, GPO, GPIO_HIGH, GPO_PUSH_PULL); // 初始化LED引脚为输出
 
     openmv_uart_init(); // 初始化OpenMV通信
@@ -101,20 +101,28 @@ int main(void)
     user_init();                  // 用户代码初始化
     // gpio_set_level(LED, GPIO_LOW);
 
-    // system_delay_ms(500);
+    system_delay_ms(500);
+    Static_Display(); // 静态文本显示
 
+    int temp = 0; // 舵机角度
     while (true)
     {
-        // // ps2手柄测试
-        // ps2_test();
+        Data_Display(); // 实时数据刷新显示
+        ps2_get_data(); // 获取PS2手柄数据到全局变量  uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
 
-        // TEST();
-   
-    
-    
-        // GP10_DataDisplay();
+        system_delay_ms(50);
+        // temp += 50;
+        // servo_set_duty(SERVO2, temp); // 设置舵机到中间位置
+        // servo_set_duty(SERVO2, 750); // 设置舵机到中间位置
 
-        system_delay_ms(500);
-        gpio_toggle_level(LED); // 切换LED状态
+        // servo_set_angle(SERVO2, 90); // 设置舵机到中间位置
+
+        // servo_set_angle(SERVO2, 120); // 设置舵机到中间位置
+        //      system_delay_ms(2000);
+        // servo_set_angle(SERVO2, 60); // 设置舵机到中间位置
+
+
+        // system_delay_ms(2000);
+        gpio_toggle_level(LED); // 心跳灯
     }
 }

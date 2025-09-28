@@ -29,9 +29,8 @@ typedef struct
 uint32 GP10_uart_send_byte(const uint8 data);                // 发送一个字节
 uint32 GP10_uart_send_buffer(const uint8 *buff, uint32 len); // 发送数据块
 uint32 GP10_uart_send_string(const char *str);               // 串口发送字符串
-void GP10_DataDisplay(void);                                 // 数据处理函数
 void GP10_uart_callback(void);                               // 串口中断回调函数
 extern volatile uint8 GP10_uart_flag;
-
+extern gnrmc_data_struct gnrmc_data; // GNRMC语句数据结构体
 void GP10_Init(void);
 #endif

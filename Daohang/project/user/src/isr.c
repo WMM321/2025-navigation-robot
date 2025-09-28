@@ -61,23 +61,18 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   Encoder_Speed_L = Encoder_Count_B;
   Encoder_Count_B = 0;
 
-  PS2_KEY = ps2_data_key();
-  PS2_LX = ps2_anolog_data(PSS_LX);
-  PS2_LY = ps2_anolog_data(PSS_LY);
-  PS2_RX = ps2_anolog_data(PSS_RX);
-  PS2_RY = ps2_anolog_data(PSS_RY);
-  printf("PS2_LX: %d, PS2_LY: %d, PS2_RX: %d, PS2_RY: %d, PS2_KEY: %d\n",PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY);
-
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
 void TIMG6_IRQHandler(void) // 50ms
 {
   pit_callback_list[3](0, pit_callback_ptr_list[3]);
+  // -------------------------------------------------PS2数据刷新-------------------------------------------------
 
-  // GP10_DataDisplay(); // 显示GPS数据
+  // -------------------------------------------------PS2数据刷新-------------------------------------------------
+
 }
-  int motor_L, motor_R;                     // 左右电机输出值
+
 void TIMG7_IRQHandler(void) // 50ms
 {
   pit_callback_list[4](0, pit_callback_ptr_list[4]);
@@ -87,26 +82,13 @@ void TIMG7_IRQHandler(void) // 50ms
   // printf("TaTbEaEb:%d,%d,%d,%d\n", tempa, tempb, Encoder_Speed_L, Encoder_Speed_R);                 // 打印调试信息
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R); // 打印调试信息
   // -------------------------------------------------PS2遥控函数-------------------------------------------------
-  // 有效的PS2数据
-  int temp_LY = (127 - PS2_LY) * PS2_speed; // 速度控制
-  int temp_LX = (128 - PS2_LX) * PS2_turn;  // 转向控制
+  ps2_key_task();
 
-  // 添加饱和处理，防止超出范围
-  motor_L = temp_LY - temp_LX;
-  motor_R = temp_LY + temp_LX;
+  if (PS2_START_FLAG)
+  {
+    ps2_control(); // PS2遥控控制
+  }
 
-  // 限制电机输出在有效范围内 (-10000 到 10000)
-  if (motor_L > 10000)
-    motor_L = 10000;
-  if (motor_L < -10000)
-    motor_L = -10000;
-  if (motor_R > 10000)
-    motor_R = 10000;
-  if (motor_R < -10000)
-    motor_R = -10000;
-
-  printf("motor_L: %d, motor_R: %d\n", motor_L, motor_R);
-  Motor_Out(motor_L, motor_R);
   // -------------------------------------------------PS2遥控函数------------------------------------------------
 
   /*  /////////////////////////////////////////////////电赛循迹函数/////////////////////////////////////////////////
@@ -363,153 +345,3 @@ void EXIT_TB6612_E2B(uint32_t pin, void *ptr)
   // TB6612_E2B_FLAG = 0;
   // DL_GPIO_clearInterruptStatus(TB6612_PORT, TB6612_E2B_PIN);
 }
-
-/*void GROUP1_IRQHandler(void) {
-  //尝试直接使用官方库
-
-printf("GROUP1_IRQHandler: \n");
-gpio_interrup = DL_GPIO_getEnabledInterruptStatus(GPIOA,ENCODERA_E1A_PIN|ENCODERA_E1B_PIN|ENCODERB_E2A_PIN|ENCODERB_E2B_PIN);
-  //encoderA
-  if((gpio_interrup & ENCODERA_E1A_PIN)==ENCODERA_E1A_PIN)
-  {
-    if(!DL_GPIO_readPins(GPIOA,ENCODERA_E1B_PIN))
-    {
-      Encoder_Count_A--;
-    }
-    else
-    {
-      Encoder_Count_A++;
-    }
-  }
-  else if((gpio_interrup & ENCODERA_E1B_PIN)==ENCODERA_E1B_PIN)
-  {
-    if(!DL_GPIO_readPins(GPIOA,ENCODERA_E1A_PIN))
-    {
-      Encoder_Count_A++;
-    }
-    else
-    {
-      Encoder_Count_A--;
-    }
-  }
-  //encoderB
-  if((gpio_interrup & ENCODERB_E2A_PIN)==ENCODERB_E2A_PIN)
-  {
-    if(!DL_GPIO_readPins(GPIOA,ENCODERB_E2B_PIN))
-    {
-      Encoder_Count_B--;
-    }
-    else
-    {
-      Encoder_Count_B++;
-    }
-  }
-  else if((gpio_interrup & ENCODERB_E2B_PIN)==ENCODERB_E2B_PIN)
-  {
-    if(!DL_GPIO_readPins(GPIOA,ENCODERB_E2A_PIN))
-    {
-      Encoder_Count_B++;
-    }
-    else
-    {
-      Encoder_Count_B--;
-    }
-  }
-  DL_GPIO_clearInterruptStatus(GPIOA,ENCODERA_E1A_PIN|ENCODERA_E1B_PIN|ENCODERB_E2A_PIN|ENCODERB_E2B_PIN);
-
-}*/
-
-/*void GROUP1_IRQHandler(void) {
-  // 定义局部变量，用于存储编码器状态和方向标志
-  uint8_t Encodeg_flag, A_flag, B_flag, direction_flag;
-  uint8_t Encodeg_flag_R, C_flag, D_flag, direction_flag_R;
-
-  // printf("GROUP1_IRQHandler\n");
-
-  // 根据中断组获取待处理的中断索引
-  switch (DL_Interrupt_getPendingGroup(DL_INTERRUPT_GROUP_1)) {
-    // 如果是TB6612_PORT的中断
-  case DL_INTERRUPT_GROUP1_IIDX_GPIOA:
-    // 检查TB6612_E1A_PIN是否触发了中断
-    if (DL_GPIO_getEnabledInterruptStatus(TB6612_PORT, TB6612_E1A_PIN)) {
-      Encodeg_flag = 1; // A中断
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E1A_PIN))
-        A_flag = 1;
-      else
-        A_flag = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E1B_PIN))
-        B_flag = 1;
-      else
-        B_flag = 0;
-      direction_flag = A_flag + B_flag +
-                       Encodeg_flag; // 求和确定旋转方向，偶数向前，奇数向后
-      if (direction_flag == 0 || direction_flag == 2)
-        // 更改计数方向
-        Encoder_Count_A--;
-      else
-        Encoder_Count_A++;
-
-      DL_GPIO_clearInterruptStatus(TB6612_PORT, TB6612_E1A_PIN);
-    }
-
-    if (DL_GPIO_getEnabledInterruptStatus(TB6612_PORT, TB6612_E1B_PIN)) {
-      Encodeg_flag = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E1A_PIN))
-        A_flag = 1;
-      else
-        A_flag = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E1B_PIN))
-        B_flag = 1;
-      else
-        B_flag = 0;
-      direction_flag = A_flag + B_flag + Encodeg_flag;
-      if (direction_flag == 0 || direction_flag == 2)
-        // 更改计数方向
-        Encoder_Count_A--;
-      else
-        Encoder_Count_A++;
-
-      DL_GPIO_clearInterruptStatus(TB6612_PORT, TB6612_E1B_PIN);//清除中断标志位
-    }
-
-    if (DL_GPIO_getEnabledInterruptStatus(TB6612_PORT, TB6612_E2A_PIN)) {
-      Encodeg_flag_R = 1;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E2A_PIN))
-        C_flag = 1;
-      else
-        C_flag = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E2B_PIN))
-        D_flag = 1;
-      else
-        D_flag = 0;
-      direction_flag_R = C_flag + D_flag + Encodeg_flag_R;
-      if (direction_flag_R == 0 || direction_flag_R == 2)
-        Encoder_Count_B++;
-      else
-        Encoder_Count_B--;
-
-      DL_GPIO_clearInterruptStatus(TB6612_PORT, TB6612_E2A_PIN);
-    }
-
-    if (DL_GPIO_getEnabledInterruptStatus(TB6612_PORT, TB6612_E2B_PIN)) {
-      Encodeg_flag_R = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E2A_PIN))
-        C_flag = 1;
-      else
-        C_flag = 0;
-      if (DL_GPIO_readPins(TB6612_PORT, TB6612_E2B_PIN))
-        D_flag = 1;
-      else
-        D_flag = 0;
-      direction_flag_R = C_flag + D_flag + Encodeg_flag_R;
-      if (direction_flag_R == 0 || direction_flag_R == 2)
-        Encoder_Count_B++;
-      else
-        Encoder_Count_B--;
-
-      DL_GPIO_clearInterruptStatus(TB6612_PORT, TB6612_E2B_PIN);
-    }
-
-    break;
-  }
-}*/

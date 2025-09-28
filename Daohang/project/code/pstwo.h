@@ -11,7 +11,7 @@
 #define PS2_CLK     A22      // 时钟信号
 
 #define PS2_speed   80    //速度系数建议值20~80
-#define PS2_turn    20    //转向系数建议值
+#define PS2_turn    20    //转向系数建议值20
 
 
 #define DI gpio_get_level(PS2_DI)
@@ -59,6 +59,7 @@ extern uint8 PS2_Data[9];
 extern uint16 PS2_MASK[16];
 extern uint16 PS2_Handkey;
 extern uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY; // PS2手柄数据
+extern uint8 PS2_START_FLAG;
  
 
 // 函数声明
@@ -76,6 +77,10 @@ void ps2_turn_on_analog_mode(void);                    // 发送模拟量
 void ps2_vibration_mode(void);                         // 振动设置
 void ps2_exit_config(void);                            // 完成配置
 void ps2_set_init(void);                               // 配置初始化
+
+void ps2_get_data(void);                              // 读取手柄数据到全局变量
+void ps2_control(void);                            // 控制函数
+void ps2_key_task(void);                           // 按键任务调度
 
 
 

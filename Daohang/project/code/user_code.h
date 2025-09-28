@@ -16,5 +16,7 @@
 #include "servo.h"
 #include "DX-GP-10.h"
 #include "pstwo.h"
+#include "display.h"
+
 
 #endif

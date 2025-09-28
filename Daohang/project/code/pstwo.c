@@ -6,7 +6,8 @@
 uint16 PS2_Handkey;															// 按键值读取，临时存储
 uint8 Comd[2] = {0x01, 0x42};												// 开始命令，请求数据
 uint8 PS2_Data[9] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // 数据存储数组
-uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY; // PS2手柄数据
+uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;								// PS2手柄数据
+uint8 PS2_START_FLAG = 0;													// PS2手柄启动标志
 
 uint16 PS2_MASK[] = {
 	PSB_SELECT,
@@ -92,7 +93,7 @@ uint8 ps2_red_light(void)
 		return 1;
 }
 /**************************************************************************
-函数功能：读取PS2手柄数据
+函数功能：读取PS2手柄数据到PS2_Data[]数组
 入口参数：无
 返回  值：无
 **************************************************************************/
@@ -320,4 +321,121 @@ void ps2_set_init(void)
 	ps2_turn_on_analog_mode(); //"红绿灯"配置模式，并选择是否保存
 	// ps2_vibration_mode();	//开启震动模式
 	ps2_exit_config(); // 完成并保存配置
+}
+
+/**************************************************************************
+函数功能：读取手柄数据到全局变量-uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
+
+ps2_get_data这个函数只有放在主函数中是正常的，放在任何中断都会导致主函数异常:
+
+中断上下文问题：
+	当 ps2_get_data() 在中断服务程序中被调用时，它会调用 system_delay_us() 函数。
+	如果主循环中也在使用 SysTick 定时器（例如通过 system_delay_ms() 函数），就会产生冲突。
+
+SysTick 定时器冲突：
+	主循环中使用 system_delay_ms() 函数时，会配置并使用 SysTick 定时器
+	在中断中调用 ps2_get_data() 时，system_delay_us() 也会配置和使用同一个 SysTick 定时器
+	这两个函数对同一个定时器的配置和使用会产生冲突，导致延时功能异常
+**************************************************************************/
+void ps2_get_data(void)
+{
+	PS2_KEY = ps2_data_key();  // 获取按键值
+	PS2_LX = PS2_Data[PSS_LX]; // 获取左摇杆X轴数据
+	PS2_LY = PS2_Data[PSS_LY]; // 获取左摇杆Y轴数据
+	PS2_RX = PS2_Data[PSS_RX]; // 获取右摇杆X轴数据
+	PS2_RY = PS2_Data[PSS_RY]; // 获取右摇杆Y轴数据
+
+	// printf("PS2_LX: %d, PS2_LY: %d, PS2_RX: %d, PS2_RY: %d, PS2_KEY: %d\n",PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY);
+}
+
+/**************************************************************************
+ * 函数功能：PS2手柄运动控制
+ * 入口参数：无
+ * 返回  值：无
+ **************************************************************************/
+void ps2_control(void)
+{
+	// 定义死区阈值，防止手柄微小抖动影响
+	const int DEAD_ZONE = 10; // 死区阈值，可根据实际需要调整
+	int motor_L, motor_R;	  // 左右电机输出值
+
+	// 计算摇杆偏差（中心点校准）
+	int ly_diff = 127 - PS2_LY;
+	int lx_diff = 128 - PS2_LX;
+
+	// 应用死区：在死区内则视为零输入
+	if (ly_diff <= DEAD_ZONE && ly_diff >= -DEAD_ZONE)
+		ly_diff = 0;
+	if (lx_diff <= DEAD_ZONE && lx_diff >= -DEAD_ZONE)
+		lx_diff = 0;
+
+	// 计算左右电机输出值（差速驱动模型）
+	motor_L = ly_diff * PS2_speed - lx_diff * PS2_turn;
+	motor_R = ly_diff * PS2_speed + lx_diff * PS2_turn;
+
+	// 限制电机输出在有效范围内 (-10000 到 10000)
+	if (motor_L > 10000)
+		motor_L = 10000;
+	if (motor_L < -10000)
+		motor_L = -10000;
+	if (motor_R > 10000)
+		motor_R = 10000;
+	if (motor_R < -10000)
+		motor_R = -10000;
+
+	Motor_Out(motor_L, motor_R);
+	// 舵机控制
+	servo_set_duty(SERVO1, 250 + (PS2_RX * 4)); // 右摇杆X轴控制舵机1
+	servo_set_duty(SERVO2, 250 + (PS2_RY * 4)); // 右摇杆Y轴控制舵机2
+}
+
+/**************************************************************************
+ * 函数功能：PS2按键任务调度
+ * 入口参数：无
+ * 返回  值：无
+ **************************************************************************/
+void ps2_key_task(void)
+{
+	switch (PS2_KEY)
+	{
+	case PSB_START:						  // 4
+		PS2_START_FLAG = !PS2_START_FLAG; // 切换启动标志
+		// printf("PSB_START\n");
+		break;
+	case PSB_SELECT: // 1
+		// printf("PSB_SELECT\n");
+		break;
+	case PSB_L3: // 2
+		// printf("PSB_L3\n");
+		break;
+	case PSB_R3: // 3
+		// printf("PSB_R3\n");
+		break;
+	case PSB_L2: // 5
+		// printf("PSB_L2\n");
+		break;
+	case PSB_R2: // 6
+		// printf("PSB_R2\n");
+		break;
+	case PSB_L1:
+		// printf("PSB_L1\n");
+		break;
+	case PSB_R1: // 7
+		// printf("PSB_R1\n");
+		break;
+	case PSB_TRIANGLE: // 13
+		// printf("PSB_TRIANGLE\n");
+		break;
+	case PSB_CIRCLE: // 14
+		// printf("PSB_CIRCLE\n");
+		break;
+	case PSB_CROSS: // 15
+		// printf("PSB_CROSS\n");
+		break;
+	case PSB_SQUARE: // 16
+		// printf("PSB_SQUARE\n");
+		break;
+	default:
+		break;
+	}
 }
