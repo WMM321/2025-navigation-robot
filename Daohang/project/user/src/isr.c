@@ -54,7 +54,9 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
 {
   pit_callback_list[2](0, pit_callback_ptr_list[2]);
 
+  beep_task(); // 蜂鸣器任务处理函数
   // KEY_Scan(); // 扫描按键状态
+
   // 编码器计数定时器中断处理函数
   Encoder_Speed_R = Encoder_Count_A;
   Encoder_Count_A = 0;
@@ -64,13 +66,9 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
-void TIMG6_IRQHandler(void) // 50ms
+void TIMG6_IRQHandler(void)
 {
   pit_callback_list[3](0, pit_callback_ptr_list[3]);
-  // -------------------------------------------------PS2数据刷新-------------------------------------------------
-
-  // -------------------------------------------------PS2数据刷新-------------------------------------------------
-
 }
 
 void TIMG7_IRQHandler(void) // 50ms
@@ -82,7 +80,7 @@ void TIMG7_IRQHandler(void) // 50ms
   // printf("TaTbEaEb:%d,%d,%d,%d\n", tempa, tempb, Encoder_Speed_L, Encoder_Speed_R);                 // 打印调试信息
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R); // 打印调试信息
   // -------------------------------------------------PS2遥控函数-------------------------------------------------
-  ps2_key_task();
+  ps2_key_task(); // PS2按键任务调度
 
   if (PS2_START_FLAG)
   {

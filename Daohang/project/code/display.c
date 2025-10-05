@@ -47,8 +47,9 @@ void Data_Display(void)
 
     // PS2数据显示
     tft180_set_color(RGB565_PURPLE, RGB565_GRAY); // 设置前景色和背景色
-    tft180_show_uint(50, 75, PS2_KEY, 2);
-    tft180_show_uint(70, 75, PS2_START_FLAG, 1);
+    tft180_show_uint(50, 75, PS2_KEY, 2);// 显示按键值
+    tft180_show_uint(70, 75, PS2_START_FLAG, 1);// 显示启动标志
+    tft180_show_uint(80, 75, PS2_Navigation_FLAG, 1);// 显示导航标志
 
     tft180_show_uint(30, 85, PS2_LX, 3);
     tft180_show_uint(80, 85, PS2_LY, 3);

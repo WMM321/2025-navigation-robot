@@ -33,4 +33,5 @@ void GP10_uart_callback(void);                               // 串口中断回�
 extern volatile uint8 GP10_uart_flag;
 extern gnrmc_data_struct gnrmc_data; // GNRMC语句数据结构体
 void GP10_Init(void);
+uint8 GP10_Navigation(float target_lat, float target_lon); // 导航任务函数
 #endif

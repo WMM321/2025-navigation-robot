@@ -207,3 +207,227 @@ void GP10_Init(void)
     uart_write_string(GP10_UART_INDEX, "$PCAS03,0,0,0,0,1,0,0,0,0,0,,,0,0*03\r\n");
 }
 
+//-----------------------------------------------------------------------------------------------------------------
+// 函数简介     导航任务
+// 参数说明     target_lat      目标纬度
+// 参数说明     target_lon      目标经度
+// 返回参数     uint8           导航状态：0-未到达，1-已到达
+// 使用示例     GP10_Navigation(399042, 1164074); // 北京天安门附近坐标
+// 备注信息     导航功能，根据目标经纬度自动控制电机到达指定位置
+//-----------------------------------------------------------------------------------------------------------------
+
+// 地球半径（单位：米）
+#define EARTH_RADIUS 6371000.0f
+// 到达目标点的距离阈值（单位：米）
+#define DISTANCE_THRESHOLD 1.0f
+// 航向角误差阈值（单位：度）
+#define HEADING_THRESHOLD 5.0f
+// 基础速度
+#define BASE_SPEED 3000
+// PID参数
+#define KP 15.0f
+#define KI 0.0f
+#define KD 5.0f
+
+// 将GPS坐标转换为弧度
+float deg2rad(float deg)
+{
+    return deg * 3.1415926f / 180.0f;
+}
+
+// 计算两点之间的距离（单位：米）
+float calculate_distance(float lat1, float lon1, float lat2, float lon2)
+{
+    // 将GPS格式的坐标（ddmm.mmmm）转换为十进制度
+    float lat1_deg = (int)(lat1 / 100);
+    float lat1_min = lat1 - lat1_deg * 100;
+    float lat1_decimal = lat1_deg + lat1_min / 60.0f;
+
+    float lon1_deg = (int)(lon1 / 100);
+    float lon1_min = lon1 - lon1_deg * 100;
+    float lon1_decimal = lon1_deg + lon1_min / 60.0f;
+
+    float lat2_deg = (int)(lat2 / 100);
+    float lat2_min = lat2 - lat2_deg * 100;
+    float lat2_decimal = lat2_deg + lat2_min / 60.0f;
+
+    float lon2_deg = (int)(lon2 / 100);
+    float lon2_min = lon2 - lon2_deg * 100;
+    float lon2_decimal = lon2_deg + lon2_min / 60.0f;
+
+    // 转换为弧度
+    float rad_lat1 = deg2rad(lat1_decimal);
+    float rad_lon1 = deg2rad(lon1_decimal);
+    float rad_lat2 = deg2rad(lat2_decimal);
+    float rad_lon2 = deg2rad(lon2_decimal);
+
+    // 计算差值
+    float dlat = rad_lat2 - rad_lat1;
+    float dlon = rad_lon2 - rad_lon1;
+
+    // Haversine公式
+    float a = sin(dlat / 2) * sin(dlat / 2) +
+              cos(rad_lat1) * cos(rad_lat2) *
+                  sin(dlon / 2) * sin(dlon / 2);
+    float c = 2 * atan2(sqrt(a), sqrt(1 - a));
+    float distance = EARTH_RADIUS * c;
+
+    return distance;
+}
+
+// 计算从当前位置到目标位置的航向角（单位：度）
+float calculate_bearing(float lat1, float lon1, float lat2, float lon2)
+{
+    // 将GPS格式的坐标（ddmm.mmmm）转换为十进制度
+    float lat1_deg = (int)(lat1 / 100);
+    float lat1_min = lat1 - lat1_deg * 100;
+    float lat1_decimal = lat1_deg + lat1_min / 60.0f;
+
+    float lon1_deg = (int)(lon1 / 100);
+    float lon1_min = lon1 - lon1_deg * 100;
+    float lon1_decimal = lon1_deg + lon1_min / 60.0f;
+
+    float lat2_deg = (int)(lat2 / 100);
+    float lat2_min = lat2 - lat2_deg * 100;
+    float lat2_decimal = lat2_deg + lat2_min / 60.0f;
+
+    float lon2_deg = (int)(lon2 / 100);
+    float lon2_min = lon2 - lon2_deg * 100;
+    float lon2_decimal = lon2_deg + lon2_min / 60.0f;
+
+    // 转换为弧度
+    float rad_lat1 = deg2rad(lat1_decimal);
+    float rad_lon1 = deg2rad(lon1_decimal);
+    float rad_lat2 = deg2rad(lat2_decimal);
+    float rad_lon2 = deg2rad(lon2_decimal);
+
+    // 计算差值
+    float dlon = rad_lon2 - rad_lon1;
+
+    // 计算初始方位角
+    float y = sin(dlon) * cos(rad_lat2);
+    float x = cos(rad_lat1) * sin(rad_lat2) - sin(rad_lat1) * cos(rad_lat2) * cos(dlon);
+    float bearing = atan2(y, x) * 180.0f / 3.1415926f;
+
+    // 将方位角调整到0-360度范围
+    if (bearing < 0)
+    {
+        bearing += 360.0f;
+    }
+
+    return bearing;
+}
+
+/**
+ * @brief GP10导航控制函数，实现基于GPS的自主导航功能
+ *
+ * 该函数通过GPS数据进行位置定位和航向控制，使用PID算法调整电机转速，
+ * 实现从当前位置到目标位置的自主导航。包含GPS数据有效性检查、
+ * 距离计算、航向角计算、PID控制和电机速度控制等功能。
+ *
+ * @param target_lat 目标点纬度（单位：度）
+ * @param target_lon 目标点经度（单位：度）
+ * @return uint8_t 返回值说明：
+ *                 - 0：正在导航中，未到达目标点
+ *                 - 1：已到达目标点
+ *
+ * @note 使用全局变量：
+ *       - GP10_uart_flag：GPS数据有效标志
+ *       - gnrmc_data：GPS数据结构体，包含位置、航向等信息
+ *       - DISTANCE_THRESHOLD：到达目标点的距离阈值
+ *       - KP, KI, KD：PID控制参数
+ *       - BASE_SPEED：电机基础速度
+ */
+
+// A N2612.54418      E11135.96582
+// B N2612.54272      E11135.97949
+// C N2612.54516      E11135.97265
+
+
+uint8 GP10_Navigation(float target_lat, float target_lon)
+{
+    static float last_error = 0;
+    static float integral = 0;
+
+    // 检查GPS数据是否有效
+    if (GP10_uart_flag == 0 || strcmp(gnrmc_data.Status, "A") != 0)
+    {
+        // GPS数据无效，停止电机
+        TB6612_stop();
+        return 0;
+    }
+
+    // 获取当前位置
+    float current_lat = gnrmc_data.Latitude;
+    float current_lon = gnrmc_data.Longitude;
+    float current_heading = gnrmc_data.Course;
+
+    // 确保经纬度方向正确（北纬和东经为正）
+    if (strcmp(gnrmc_data.Lat_Direction, "S") == 0)
+    {
+        current_lat = -current_lat;
+    }
+    if (strcmp(gnrmc_data.Lon_Direction, "W") == 0)
+    {
+        current_lon = -current_lon;
+    }
+
+    // 计算到目标点的距离
+    float distance = calculate_distance(current_lat, current_lon, target_lat, target_lon);
+
+    // 检查是否到达目标点
+    if (distance <= DISTANCE_THRESHOLD)
+    {
+        // 到达目标，停止电机
+        TB6612_stop();
+        return 1; // 返回1表示已到达
+    }
+
+    // 计算目标航向角
+    float target_heading = calculate_bearing(current_lat, current_lon, target_lat, target_lon);
+
+    // 计算航向角误差（考虑360度环绕）
+    float heading_error = target_heading - current_heading;
+    if (heading_error > 180.0f)
+    {
+        heading_error -= 360.0f;
+    }
+    else if (heading_error < -180.0f)
+    {
+        heading_error += 360.0f;
+    }
+
+    // 使用PID控制计算转向修正量
+    integral += heading_error;
+    float derivative = heading_error - last_error;
+    float pid_output = KP * heading_error + KI * integral + KD * derivative;
+    last_error = heading_error;
+
+    // 根据距离动态调整基础速度
+    float speed_factor = 1.0f;
+    if (distance < 50.0f)
+    { // 距离小于50米时减速
+        speed_factor = distance / 50.0f;
+    }
+    int base_speed = (int)(BASE_SPEED * speed_factor);
+
+    // 计算左右电机PWM值
+    int left_pwm = base_speed + (int)pid_output;
+    int right_pwm = base_speed - (int)pid_output;
+
+    // 限制PWM值范围
+    if (left_pwm > 10000)
+        left_pwm = 10000;
+    if (left_pwm < -10000)
+        left_pwm = -10000;
+    if (right_pwm > 10000)
+        right_pwm = 10000;
+    if (right_pwm < -10000)
+        right_pwm = -10000;
+
+    // 输出到电机
+    Motor_Out(left_pwm, right_pwm);
+
+    // 返回0表示未到达
+    return 0;
+}

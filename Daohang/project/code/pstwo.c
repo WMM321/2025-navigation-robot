@@ -8,6 +8,7 @@ uint8 Comd[2] = {0x01, 0x42};												// 开始命令，请求数据
 uint8 PS2_Data[9] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // 数据存储数组
 uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;								// PS2手柄数据
 uint8 PS2_START_FLAG = 0;													// PS2手柄启动标志
+uint8 PS2_Navigation_FLAG = 0;												// 导航开启标志
 
 uint16 PS2_MASK[] = {
 	PSB_SELECT,
@@ -361,7 +362,7 @@ void ps2_control(void)
 
 	// 计算摇杆偏差（中心点校准）
 	int ly_diff = 127 - PS2_LY;
-	int lx_diff = 128 - PS2_LX;
+	int lx_diff = 128 - PS2_RX;
 
 	// 应用死区：在死区内则视为零输入
 	if (ly_diff <= DEAD_ZONE && ly_diff >= -DEAD_ZONE)
@@ -400,6 +401,7 @@ void ps2_key_task(void)
 	{
 	case PSB_START:						  // 4
 		PS2_START_FLAG = !PS2_START_FLAG; // 切换启动标志
+		beep_set(1, 100);
 		// printf("PSB_START\n");
 		break;
 	case PSB_SELECT: // 1
@@ -411,16 +413,27 @@ void ps2_key_task(void)
 	case PSB_R3: // 3
 		// printf("PSB_R3\n");
 		break;
-	case PSB_L2: // 5
+	case PSB_L2: // 9
 		// printf("PSB_L2\n");
+
+		PS2_Navigation_FLAG = 1; // 导航开启标志
+
 		break;
-	case PSB_R2: // 6
+	case PSB_R2: // 10
 		// printf("PSB_R2\n");
+		while (1)
+		{
+
+			BEEP_ON;
+			TB6612_stop();
+		}
+
 		break;
-	case PSB_L1:
+	case PSB_L1: // 11
 		// printf("PSB_L1\n");
 		break;
-	case PSB_R1: // 7
+	case PSB_R1:		  // 12
+		beep_set(1, 200); // 短鸣响
 		// printf("PSB_R1\n");
 		break;
 	case PSB_TRIANGLE: // 13

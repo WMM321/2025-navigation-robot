@@ -10,7 +10,7 @@
 #define PS2_CS      B20      // 片选信号
 #define PS2_CLK     A22      // 时钟信号
 
-#define PS2_speed   80    //速度系数建议值20~80
+#define PS2_speed   60    //速度系数建议值20~80
 #define PS2_turn    20    //转向系数建议值20
 
 
@@ -59,7 +59,8 @@ extern uint8 PS2_Data[9];
 extern uint16 PS2_MASK[16];
 extern uint16 PS2_Handkey;
 extern uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY; // PS2手柄数据
-extern uint8 PS2_START_FLAG;
+extern uint8 PS2_START_FLAG;// PS2手柄启动标志
+extern uint8 PS2_Navigation_FLAG;// 导航开启标志
  
 
 // 函数声明
