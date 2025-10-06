@@ -66,7 +66,7 @@ void TIMG0_IRQHandler(void) // 50ms 定时中断用于编码器计数
   // Encoder_jifen += ABS(Encoder_Count_A) + ABS(Encoder_Count_B); // 累加编码器计数
 }
 
-void TIMG6_IRQHandler(void)
+void TIMG6_IRQHandler(void) // 用于舵机pwm输出
 {
   pit_callback_list[3](0, pit_callback_ptr_list[3]);
 }
@@ -80,6 +80,9 @@ void TIMG7_IRQHandler(void) // 50ms
   // printf("TaTbEaEb:%d,%d,%d,%d\n", tempa, tempb, Encoder_Speed_L, Encoder_Speed_R);                 // 打印调试信息
   // printf("TaTbEaEb:%d,%d,%d,%d\n", TargetSpeed_L, TargetSpeed_R, Encoder_Speed_L, Encoder_Speed_R); // 打印调试信息
   // -------------------------------------------------PS2遥控函数-------------------------------------------------
+
+  ps2_get_data(); // 获取PS2手柄数据到全局变量  uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
+
   ps2_key_task(); // PS2按键任务调度
 
   if (PS2_START_FLAG)

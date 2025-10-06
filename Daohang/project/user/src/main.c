@@ -58,14 +58,14 @@ void user_init(void)
 
     gpio_set_level(LED, 1); // 切换LED状态
     ps2_init();             // PS2手柄初始化
-    system_delay_ms(1000);  // 等待手柄初始化完成
+    user_delay_ms(1000);  // 等待手柄初始化完成
     ps2_set_init();         // 配置手柄为模拟模式
-    system_delay_ms(1000);  // 等待手柄初始化完成
+    user_delay_ms(500);   // 等待手柄初始化完成
     gpio_toggle_level(LED); // 切换LED状态
 
     servo_init(); // 舵机初始化
 
-    system_delay_ms(100);
+    user_delay_ms(100);
     printf("Hello MSPM0G3507!!!\r\n");
     beep_set(2, 200); // 短鸣响
 }
@@ -77,12 +77,12 @@ void TEST(void)
     // // servo_set_duty(SERVO2, 750); // 设置舵机到中间位置
 
     // servo_set_angle(SERVO2, 90); // 设置舵机到中间位置
-    // // system_delay_ms(2000);
+    // user_delay_ms(2000);
 
     // // servo_set_angle(SERVO2, 120); // 设置舵机到中间位置
-    // //      system_delay_ms(2000);
-    // // servo_set_angle(SERVO2, 60); // 设置舵机到中间位置
-    // // system_delay_ms(2000);
+    // // user_delay_ms(2000);
+    // servo_set_angle(SERVO2, 60); // 设置舵机到中间位置
+    // user_delay_ms(2000);
 }
 
 int main(void)
@@ -92,19 +92,32 @@ int main(void)
     user_init();                  // 用户代码初始化
     // gpio_set_level(LED, GPIO_LOW);
 
-    system_delay_ms(500);
+    user_delay_ms(500);
     Static_Display(); // 静态文本显示
     while (true)
     {
         Data_Display(); // 实时数据刷新显示
 
-        ps2_get_data(); // 获取PS2手柄数据到全局变量  uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
+        // ps2_get_data(); // 获取PS2手柄数据到全局变量  uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
 
-        system_delay_ms(50);
+        user_delay_ms(50);
 
-        // TEST();
+        TEST();
+        // servo_scan(); // 舵机扫描
+        // servo_zhua(); // 抓取动作
 
         gpio_toggle_level(LED); // 心跳灯
+
+        if (PS2_SERVO_FLAG == 1 & PS2_START_FLAG == 1)
+        {
+            servo_scan(); // 舵机扫描
+            PS2_SERVO_FLAG = 0;
+        }
+        else if (PS2_SERVO_FLAG == 2& PS2_START_FLAG == 1)
+        {
+            servo_zhua(); // 抓取动作
+            PS2_SERVO_FLAG = 0;
+        }
 
         if (PS2_Navigation_FLAG)
         {

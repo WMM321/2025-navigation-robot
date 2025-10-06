@@ -43,4 +43,6 @@
 void system_delay_ms (uint32 time);
 void system_delay_us (uint32 time);
 
+void user_delay_ms (uint32 time);// 用户自定义延时函数
+
 #endif

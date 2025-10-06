@@ -9,6 +9,7 @@ uint8 PS2_Data[9] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // �
 uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;								// PS2手柄数据
 uint8 PS2_START_FLAG = 0;													// PS2手柄启动标志
 uint8 PS2_Navigation_FLAG = 0;												// 导航开启标志
+uint8 PS2_SERVO_FLAG = 0;													// 舵机任务标志
 
 uint16 PS2_MASK[] = {
 	PSB_SELECT,
@@ -385,9 +386,9 @@ void ps2_control(void)
 		motor_R = -10000;
 
 	Motor_Out(motor_L, motor_R);
-	// 舵机控制
-	servo_set_duty(SERVO1, 250 + (PS2_RX * 4)); // 右摇杆X轴控制舵机1
-	servo_set_duty(SERVO2, 250 + (PS2_RY * 4)); // 右摇杆Y轴控制舵机2
+	// // 舵机控制
+	// servo_set_duty(SERVO1, 250 + (PS2_RX * 4)); // 右摇杆X轴控制舵机1
+	// servo_set_duty(SERVO2, 250 + (PS2_RY * 4)); // 右摇杆Y轴控制舵机2
 }
 
 /**************************************************************************
@@ -412,6 +413,24 @@ void ps2_key_task(void)
 		break;
 	case PSB_R3: // 3
 		// printf("PSB_R3\n");
+		break;
+	case PSB_PAD_UP:		// 5
+		PS2_SERVO_FLAG = 2; // 舵机任务2--抓取
+		beep_set(3, 100);
+		// printf("PSB_UP\n");
+		break;
+	case PSB_PAD_RIGHT: // 6
+		// printf("PSB_RIGHT\n");
+		break;
+	case PSB_PAD_DOWN: // 7
+		beep_set(1, 500);
+		servo_guiwei(); // 归位
+		// printf("PSB_DOWN\n");
+		break;
+	case PSB_PAD_LEFT:		// 8
+		PS2_SERVO_FLAG = 1; // 舵机任务1--扫描
+		beep_set(2, 100);
+		// printf("PSB_LEFT\n");
 		break;
 	case PSB_L2: // 9
 		// printf("PSB_L2\n");
