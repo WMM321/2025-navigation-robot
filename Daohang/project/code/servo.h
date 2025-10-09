@@ -48,8 +48,9 @@ uint16 servo_duty_to_angle(uint32 duty);                      // 占空比转换
 
 
 void servo_scan(void); // 目标扫描
-void servo_zhua(void); // 抓取动作
+void servo_zhua(void); // 机械臂动作
 void servo_guiwei(void); // 归位
+void servo_zhuaqv(void); // 抓取动作
 
 static inline float angle_to_duty_f(float angle);
 void draw_sine_wave_float(void);

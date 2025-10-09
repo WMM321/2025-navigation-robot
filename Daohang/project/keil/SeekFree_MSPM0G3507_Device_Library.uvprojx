@@ -469,6 +469,11 @@
               <FileType>1</FileType>
               <FilePath>..\code\beep.c</FilePath>
             </File>
+            <File>
+              <FileName>HCSR04.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\code\HCSR04.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

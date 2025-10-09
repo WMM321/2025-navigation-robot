@@ -93,7 +93,7 @@ void beep_task(void)
  * @param time_ms 每次鸣叫持续时间（毫秒）
  * @note 此函数用于配置蜂鸣器的鸣叫次数和每次鸣叫的持续时间
  */
-void beep_set(uint8 count, uint8 time_ms)
+void beep_set(uint8 count, uint16 time_ms)
 {
     BEEP_COUNT = count;   // 设置蜂鸣器次数
     BEEP_TIME = time_ms;  // 设置蜂鸣器时间

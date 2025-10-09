@@ -42,10 +42,14 @@
 
 void user_init(void)
 {
-    printf("user_init\r\n");                 // 用户代码初始化
-    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL); // 编码器计数定时器初始化,暂定50ms
-    pit_ms_init(PIT_TIM_G7, 50, NULL, NULL); // 暂定50ms
-    // pit_ms_init(PIT_TIM_G6, 50, NULL, NULL); // 暂定50ms
+    printf("user_init\r\n");                   // 用户代码初始化
+    pit_ms_init(PIT_TIM_G0, 50, NULL, NULL);   // 编码器计数定时器初始化,暂定50ms
+    pit_ms_init(PIT_TIM_G7, 50, NULL, NULL);   // 50ms定时任务
+    pit_us_init(PIT_TIM_G12, 100, NULL, NULL); // 超声波定时器初始化,100us中断一次
+
+    interrupt_set_priority(TIMG0_INT_IRQn, 0);  // 设置PITG0优先级
+    interrupt_set_priority(TIMG7_INT_IRQn, 1);  // 设置PITG7优先级
+    interrupt_set_priority(TIMG12_INT_IRQn, 2); // 设置PITG12优先级
 
     gpio_init(LED, GPO, GPIO_HIGH, GPO_PUSH_PULL); // 初始化LED引脚为输出
 
@@ -53,14 +57,15 @@ void user_init(void)
     tft180_init();      // TFT 初始化
     TB6612_init();      // 电机驱动初始化
 
-    GP10_Init(); // 初始化DX-GP-10
-    beep_init(); // 蜂鸣器初始化
+    GP10_Init();   // 初始化DX-GP-10
+    beep_init();   // 蜂鸣器初始化
+    HCSR04_Init(); // 超声波初始化
 
     gpio_set_level(LED, 1); // 切换LED状态
     ps2_init();             // PS2手柄初始化
-    user_delay_ms(1000);  // 等待手柄初始化完成
+    user_delay_ms(1000);    // 等待手柄初始化完成
     ps2_set_init();         // 配置手柄为模拟模式
-    user_delay_ms(500);   // 等待手柄初始化完成
+    user_delay_ms(500);     // 等待手柄初始化完成
     gpio_toggle_level(LED); // 切换LED状态
 
     servo_init(); // 舵机初始化
@@ -72,16 +77,16 @@ void user_init(void)
 void TEST(void)
 {
 
-    // // temp += 50;
-    // // servo_set_duty(SERVO2, temp); // 设置舵机到中间位置
-    // // servo_set_duty(SERVO2, 750); // 设置舵机到中间位置
+    // // // temp += 50;
+    // servo_set_duty(SERVO2, temp); // 设置舵机到中间位置
+    // servo_set_duty(SERVO2, 750); // 设置舵机到中间位置
 
-    // servo_set_angle(SERVO2, 90); // 设置舵机到中间位置
+    // servo_set_angle(SERVO1, 90); // 设置舵机到中间位置
     // user_delay_ms(2000);
 
-    // // servo_set_angle(SERVO2, 120); // 设置舵机到中间位置
-    // // user_delay_ms(2000);
-    // servo_set_angle(SERVO2, 60); // 设置舵机到中间位置
+    // servo_set_angle(SERVO2, 180); // 设置舵机到中间位置
+    // user_delay_ms(2000);
+    // servo_set_angle(SERVO2,10); // 设置舵机到中间位置
     // user_delay_ms(2000);
 }
 
@@ -96,7 +101,8 @@ int main(void)
     Static_Display(); // 静态文本显示
     while (true)
     {
-        Data_Display(); // 实时数据刷新显示
+        Data_Display();       // 实时数据刷新显示
+        HCSR04_GetDistance(); // 获取超声波距离
 
         // ps2_get_data(); // 获取PS2手柄数据到全局变量  uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY;
 
@@ -108,16 +114,25 @@ int main(void)
 
         gpio_toggle_level(LED); // 心跳灯
 
+        HCSR04_GetDistance(); // 获取超声波距离
+
         if (PS2_SERVO_FLAG == 1 & PS2_START_FLAG == 1)
         {
             servo_scan(); // 舵机扫描
             PS2_SERVO_FLAG = 0;
         }
-        else if (PS2_SERVO_FLAG == 2& PS2_START_FLAG == 1)
+        else if (PS2_SERVO_FLAG == 2 & PS2_START_FLAG == 1)
         {
-            servo_zhua(); // 抓取动作
+            servo_zhua(); // 机械臂动作
             PS2_SERVO_FLAG = 0;
         }
+        // else if (PS2_SERVO_FLAG == 3 & PS2_START_FLAG == 1)
+        // {
+        //     servo_zhuaqv(); // 抓取动作
+        //     PS2_SERVO_FLAG = 0;
+        // }
+       
+        
 
         if (PS2_Navigation_FLAG)
         {

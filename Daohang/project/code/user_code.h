@@ -18,6 +18,7 @@
 #include "pstwo.h"
 #include "display.h"
 #include "beep.h"
+#include "HCSR04.h"
 
 
 #endif

@@ -126,9 +126,15 @@ void TIMG8_IRQHandler(void)
   pit_callback_list[5](0, pit_callback_ptr_list[5]);
 }
 
-void TIMG12_IRQHandler(void)
+void TIMG12_IRQHandler(void) //// 超声波定时器初始化,100us中断一次
 {
   pit_callback_list[6](0, pit_callback_ptr_list[6]);
+
+  // 读取 HCSR04_Echo_Pin 引脚电平，高电平时计时变量加1
+  if (gpio_get_level(HCSR04_Echo_Pin) == 1)
+  {
+    HCSR04_Time++;
+  }
 }
 
 void UART0_IRQHandler(void)

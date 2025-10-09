@@ -10,6 +10,6 @@
 
 void beep_init(void);                      // 蜂鸣器初始化
 void beep_task(void);                      // 蜂鸣器任务处理函数
-void beep_set(uint8 count, uint8 time_ms); // 蜂鸣器设置
+void beep_set(uint8 count, uint16 time_ms); // 蜂鸣器设置
 
 #endif

@@ -11,6 +11,8 @@ uint8 PS2_START_FLAG = 0;													// PS2手柄启动标志
 uint8 PS2_Navigation_FLAG = 0;												// 导航开启标志
 uint8 PS2_SERVO_FLAG = 0;													// 舵机任务标志
 
+uint16 PS2_servo1_duty = 400; // 舵机1角度
+
 uint16 PS2_MASK[] = {
 	PSB_SELECT,
 	PSB_L3,
@@ -442,7 +444,6 @@ void ps2_key_task(void)
 		// printf("PSB_R2\n");
 		while (1)
 		{
-
 			BEEP_ON;
 			TB6612_stop();
 		}
@@ -455,16 +456,34 @@ void ps2_key_task(void)
 		beep_set(1, 200); // 短鸣响
 		// printf("PSB_R1\n");
 		break;
-	case PSB_TRIANGLE: // 13
+	case PSB_TRIANGLE:		// 13
+		
+		beep_set(1, 100);
+		// servo_zhuaqv(); // 抓取
+		servo_set_angle(SERVO4, 135);
 		// printf("PSB_TRIANGLE\n");
 		break;
 	case PSB_CIRCLE: // 14
+		PS2_servo1_duty -= 15;
+		if (PS2_servo1_duty < 250)
+			PS2_servo1_duty = 250;
+		servo_set_duty(SERVO1, PS2_servo1_duty);
+		// beep_set(1, 200); // 短鸣响
+
 		// printf("PSB_CIRCLE\n");
 		break;
 	case PSB_CROSS: // 15
+		beep_set(1, 100);//
+		servo_set_angle(SERVO4, 90);//松开
 		// printf("PSB_CROSS\n");
 		break;
 	case PSB_SQUARE: // 16
+		PS2_servo1_duty += 15;
+		if (PS2_servo1_duty > 1250)
+			PS2_servo1_duty = 1250;
+		servo_set_duty(SERVO1, PS2_servo1_duty);
+		// beep_set(1, 200); // 短鸣响
+
 		// printf("PSB_SQUARE\n");
 		break;
 	default:

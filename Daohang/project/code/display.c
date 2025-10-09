@@ -20,6 +20,8 @@ void Static_Display(void)
     tft180_show_string(60, 85, "LY:");
     tft180_show_string(0, 95, "RX:");
     tft180_show_string(60, 95, "RY:");
+
+    tft180_show_string(0, 105, "HCSR04:");// 显示超声波距离
 }
 /**
  * @brief 在显示屏上显示需要实时刷新的数据
@@ -55,4 +57,6 @@ void Data_Display(void)
     tft180_show_uint(80, 85, PS2_LY, 3);
     tft180_show_uint(30, 95, PS2_RX, 3);
     tft180_show_uint(80, 95, PS2_RY, 3);
+
+    tft180_show_uint(50, 105, HCSR04_Distance, 4);// 显示超声波距离
 }

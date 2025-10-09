@@ -1,4 +1,3 @@
-
 #include "servo.h"
 #include "zf_common_headfile.h"
 
@@ -34,7 +33,6 @@ uint32 servo_angle_to_duty(uint16 angle)
     return duty;
 }
 
-
 //-------------------------------------------------------------------------------------------------------------------
 // 函数简介     舵机初始化
 // 参数说明     void
@@ -52,9 +50,11 @@ void servo_init(void)
         // 初始化PWM，频率50Hz，初始占空比750（90度）
         // pwm_init函数内部会自动调用timer_clock_enable和timer_funciton_check
         pwm_init(servo_pwm_map[0], SERVO_PWM_FREQ, 400);
+        PS2_servo1_duty = 400; // 更新舵机1的占空比
+
         pwm_init(servo_pwm_map[1], SERVO_PWM_FREQ, 600);
         pwm_init(servo_pwm_map[2], SERVO_PWM_FREQ, 800);
-        pwm_init(servo_pwm_map[3], SERVO_PWM_FREQ, 300);
+        pwm_init(servo_pwm_map[3], SERVO_PWM_FREQ, 800); // 爪子
     }
 
     // 延时等待舵机稳定
@@ -197,43 +197,83 @@ void servo_scan(void)
 void servo_zhua(void)
 {
     uint8 i;
-    for (i = 90; i < 180; i++)
+    for (i = 90; i < 180; i++) // 机械臂趴下
     {
         servo_set_angle(SERVO2, i);
         user_delay_ms(10);
-        servo_set_angle(SERVO3, 180 - i);
+        // servo_set_angle(SERVO3, 180 - i);//90-->0----小车
+        servo_set_angle(SERVO3, i); // 90-->180----小车
         user_delay_ms(10);
     }
     user_delay_ms(1000);
-    for (i = 20; i < 70; i++)
-    {
-        servo_set_angle(SERVO4, i);
-        user_delay_ms(10);
-    }
-    user_delay_ms(1000);
-    for (i = 180; i > 90; i--)
+
+    // 抓取
+    // for (i = 20; i < 70; i++)//小车
+    // for (i = 90; i < 135; i++) // 大车爪子范围修改
+    // {
+    //     servo_set_angle(SERVO4, i);
+    //     user_delay_ms(10);
+    // }
+    // user_delay_ms(1000);
+
+    for (i = 180; i > 90; i--) // 机械臂抬起
     {
         servo_set_angle(SERVO2, i);
         user_delay_ms(10);
-        servo_set_angle(SERVO3, 180 - i);
+        // servo_set_angle(SERVO3, 180 - i);//0-->90----小车
+        servo_set_angle(SERVO3, i); // 180-->90----小车
         user_delay_ms(10);
     }
     user_delay_ms(1000);
-    for (i = 48; i < 150; i++)
-    {
-        servo_set_angle(SERVO1, i);
-        user_delay_ms(20);
-    }
-    user_delay_ms(1000);
+
+    // for (i = 48; i < 150; i++)//抓取不控制舵机1
+    // {
+    //     servo_set_angle(SERVO1, i);
+    //     user_delay_ms(20);
+    // }
+    // user_delay_ms(1000);
 }
 
-//归位
+// 归位
 void servo_guiwei(void)
 {
     servo_set_duty(SERVO1, 400); // 设置舵机到中间位置
+    PS2_servo1_duty = 400;       // 更新舵机1的占空比
     servo_set_duty(SERVO2, 600);
     servo_set_duty(SERVO3, 800);
-    servo_set_duty(SERVO4, 300);
+    servo_set_duty(SERVO4, 800);
+}
+
+void servo_zhuaqv(void)
+{
+    static uint8_t state = 0; // 0表示需要抓取，1表示需要松开
+    // uint8 i;
+
+    if (state == 0)
+    {
+        // 抓取
+        servo_set_angle(SERVO4, 135);
+        // for (i = 20; i < 70; i++)      // 小车
+        // for (i = 90; i < 135; i++) // 大车爪子范围修改
+        // {
+        //     servo_set_angle(SERVO4, i);
+        //     user_delay_ms(10);
+        // }
+
+        state = 1; // 下次执行松开
+    }
+    else
+    {
+        // 松爪
+        servo_set_angle(SERVO4, 90);
+        // for (i = 135; i > 90; i--)
+        // {
+        //     servo_set_angle(SERVO4, i);
+        //     user_delay_ms(10);
+        // }
+    }
+
+    // user_delay_ms(1000);
 }
 
 /*

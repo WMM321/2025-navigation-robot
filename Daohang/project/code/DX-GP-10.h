@@ -2,10 +2,10 @@
 #define __DX_GP_10_h_
 #include "zf_common_headfile.h"
 
-#define GP10_UART_INDEX (UART_2)        // GP10对应使用的串口号
+#define GP10_UART_INDEX (UART_3)        // GP10对应使用的串口号
 #define GP10_UART_BUAD_RATE (9600)      // GP10对应使用的串口波特率
-#define GP10_UART_TX_PIN (UART2_TX_B15) // GP10对应模块的 TX 要接到单片机的 RX
-#define GP10_UART_RX_PIN (UART2_RX_B16) // GP10对应模块的 RX 要接到单片机的 TX
+#define GP10_UART_TX_PIN (UART3_TX_A26) // GP10对应模块的 TX 要接到单片机的 RX
+#define GP10_UART_RX_PIN (UART3_RX_A25) // GP10对应模块的 RX 要接到单片机的 TX
 // #define GP10_UART_RTS_PIN ()
 
 // GNRMC语句数据结构体

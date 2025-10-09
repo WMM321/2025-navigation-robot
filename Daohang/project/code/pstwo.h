@@ -61,6 +61,7 @@ extern uint8 PS2_LX, PS2_LY, PS2_RX, PS2_RY, PS2_KEY; // PS2手柄数据
 extern uint8 PS2_START_FLAG;                          // PS2手柄启动标志
 extern uint8 PS2_Navigation_FLAG;                     // 导航开启标志
 extern uint8 PS2_SERVO_FLAG;                          // 舵机任务标志
+extern uint16 PS2_servo1_duty ; // 舵机1角度全局变量
 
 // 函数声明
 void ps2_init(void);                            // PS2 手柄初始化
