@@ -130,10 +130,7 @@ int main(void)
         // {
         //     servo_zhuaqv(); // 抓取动作
         //     PS2_SERVO_FLAG = 0;
-        // }
-       
-        
-
+        // }      
         if (PS2_Navigation_FLAG)
         {
             GP10_Navigation(26.1254418, 111.3596582); // 导航
