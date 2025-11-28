@@ -22,6 +22,8 @@ void Static_Display(void)
     tft180_show_string(60, 95, "RY:");
 
     tft180_show_string(0, 105, "HCSR04:");// 显示超声波距离
+    tft180_show_string(0, 115, "Color: ");// 显示OpenMV颜色ID
+    tft180_show_string(70, 115, "Xpos: ");// 显示OpenMV X坐标
 }
 /**
  * @brief 在显示屏上显示需要实时刷新的数据
@@ -59,4 +61,8 @@ void Data_Display(void)
     tft180_show_uint(80, 95, PS2_RY, 3);
 
     tft180_show_uint(50, 105, HCSR04_Distance, 4);// 显示超声波距离
+
+    tft180_show_uint(50, 115, target_info.color, 2);// 显示OpenMV颜色ID
+    tft180_show_uint(90, 115, target_info.x_pos, 3);// 显示OpenMV X坐标
+
 }

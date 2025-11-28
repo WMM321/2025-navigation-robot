@@ -1,88 +1,112 @@
-#include "openmv.h"
 #include "zf_common_headfile.h"
+#include "openmv.h"
+#include "wmm_lqtb6612.h"  // 包含电机控制头文件
 
+uint8_t openmv_receive_flag = 0; // 接收完成标志
+// 协议缓冲区
+uint8 openmv_uart_buf[OPENMV_FRAME_LEN]; // 接收缓冲区
+uint8 openmv_uart_index = 0;             // 接收数据索引
 
+TargetInfo_t target_info; // OpenMV目标信息
 
-fifo_struct      openmv_rx_fifo;                                              // OpenMV接收FIFO结构体
-static uint8     openmv_rx_buffer[OPENMV_BUFFER_SIZE];                        // OpenMV接收缓冲区
-static uint8     openmv_rx_data;                                             // OpenMV接收数据
-uint8 openmv_receive_flag;    
-
-//-------------------------------------------------------------------------------------------------------------------
-// 函数简介     OpenMV串口接收的中断回调函数
-// 参数说明     void
-// 返回参数     void
-// 使用示例     openmv_uart_rx_interrupt();
-//-------------------------------------------------------------------------------------------------------------------
-void openmv_uart_rx_interrupt(uint32 state, void *ptr)
-{
-    uart_query_byte(OPENMV_UART, &openmv_rx_data);                           // 读取串口数据
-    fifo_write_buffer(&openmv_rx_fifo, &openmv_rx_data, 1);                 // 存入FIFO
-		openmv_receive_flag = 1;    
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// 函数简介     OpenMV串口初始化
-// 参数说明     void
-// 返回参数     void
-// 使用示例     openmv_uart_init();
-//-------------------------------------------------------------------------------------------------------------------
 void openmv_uart_init(void)
 {
-    fifo_init(&openmv_rx_fifo, FIFO_DATA_8BIT, openmv_rx_buffer, OPENMV_BUFFER_SIZE);   // 初始化FIFO
-    
-    uart_init(OPENMV_UART, OPENMV_UART_BAUD, OPENMV_TX, OPENMV_RX);          // 初始化串口
-    
-    uart_set_interrupt_config(OPENMV_UART, UART_INTERRUPT_CONFIG_RX_ENABLE);            // 使能串口接收中断
-    interrupt_set_priority(OPENMV_UART_PRIORITY, 1);                                    // 设置中断优先级
-    
-    uart_set_callback(OPENMV_UART, openmv_uart_rx_interrupt, NULL);                     // 设置中断回调
-    
-    // 发送初始化成功信息
-    // uart_write_string(DEBUG_UART_INDEX, "OpenMV UART Init Success\r\n");
+    uart_init(OPENMV_UART, OPENMV_UART_BAUD, OPENMV_TX, OPENMV_RX);
+    uart_set_callback(OPENMV_UART, openmv_uart_callback, NULL);              // 设置中断回调函数
+    uart_set_interrupt_config(OPENMV_UART, UART_INTERRUPT_CONFIG_RX_ENABLE); // 启用接收中断
+    //  初始化接收缓冲区
+    memset(openmv_uart_buf, 0, OPENMV_FRAME_LEN);
+    openmv_uart_index = 0; // 清空接收缓冲区
 }
 
-//-------------------------------------------------------------------------------------------------------------------
-// 函数简介     向OpenMV发送数据
-// 参数说明     *data       数据指针
-// 参数说明     len         数据长度
-// 返回参数     void
-// 使用示例     openmv_uart_send(data, len);
-//-------------------------------------------------------------------------------------------------------------------
-void openmv_uart_send(uint8 *data, uint32 len)
+void openmv_uart_callback(uint32_t state, void *ptr)
 {
-    uart_write_buffer(OPENMV_UART, data, len);                               // 发送数据
-}
-
-//-------------------------------------------------------------------------------------------------------------------
-// 函数简介     OpenMV数据处理
-// 参数说明     void
-// 返回参数     void
-// 使用示例     openmv_uart_handler();
-//-------------------------------------------------------------------------------------------------------------------
-void openmv_uart_handler(void)
-{
-    uint8 rx_buf[OPENMV_BUFFER_SIZE];
-    uint32 data_len;
-    
-   if(openmv_receive_flag)                                                    // 收到数据
+    uint8 data;
+    // 检查是否为接收中断
+    if (state == UART_INTERRUPT_STATE_RX)
     {
-        data_len = fifo_used(&openmv_rx_fifo);                                // 查看FIFO数据长度
-        if(data_len)                                                           // 读取到数据
+        // 读取一个字节数据
+        if (uart_read_byte(OPENMV_UART, &data) == 1)
         {
-            // 先发送提示信息到调试串口
-            uart_write_string(DEBUG_UART_INDEX, "\r\nOpenMV Data: ");
-            
-            // 读取OpenMV发送的数据，从fifo读取数据
-					fifo_read_buffer(&openmv_rx_fifo, rx_buf, &data_len, FIFO_READ_AND_CLEAN);		//第一个参数为FIFO 对象指针，第二个参数为目标缓冲区指针，第三个参数为读取的数据长度，第四个参数读取并清空缓冲区
-            
-            // 发送到调试串口显示
-            uart_write_buffer(DEBUG_UART_INDEX, rx_buf, data_len);
-            uart_write_string(DEBUG_UART_INDEX, "\r\n");
-            
-            // 回复OpenMV
-            uart_write_string(OPENMV_UART, "Data Received!\r\n");
+            if (openmv_uart_index == 0 && data != OPENMV_FRAME_HEADER1)
+            {
+                return; // 等待帧头1
+            }
+
+            if (openmv_uart_index == 1 && data != OPENMV_FRAME_HEADER2)
+            {
+                openmv_uart_index = 0; // 帧头错误，重新等待帧头1
+                return;
+            }
+
+            openmv_uart_buf[openmv_uart_index++] = data;
+
+            if (openmv_uart_index == OPENMV_FRAME_LEN)
+            {
+                // 检查帧尾
+                if (openmv_uart_buf[7] == OPENMV_FRAME_TAIL)
+                {
+                    openmv_receive_flag = 1; // 设置接收完成标志
+                    printf("openmv_receive_flag = 1\n");
+                    openmv_data_process(openmv_uart_buf, &target_info);
+                    // 打印接收到的数据
+                    // printf("OpenMV Frame Received: ");
+                    // for (int i = 0; i < OPENMV_FRAME_LEN; i++)
+                    // {
+                    //     printf("%02X ", openmv_uart_buf[i]);
+                    // }
+                }
+                // 重置接收索引
+                openmv_uart_index = 0;
+                memset(openmv_uart_buf, 0, OPENMV_FRAME_LEN);
+            }
         }
-        openmv_receive_flag = 0;                                              // 清除接收标志
+    }
+}
+
+// 接收并解析来自OpenMV的数据
+void openmv_data_process(uint8 *frame, TargetInfo_t *target_info)
+{
+    // 检查帧头和帧尾
+    if (frame[0] == OPENMV_FRAME_HEADER1 &&
+        frame[1] == OPENMV_FRAME_HEADER2 &&
+        frame[7] == OPENMV_FRAME_TAIL)
+    {
+
+        // 提取颜色ID
+        target_info->color = frame[2];
+
+        // 提取X坐标 (由高低位合成)
+        target_info->x_pos = (frame[3] << 8) | frame[4];
+
+        // 提取Y坐标
+        target_info->y_pos = frame[5];
+
+        // 提取距离
+        target_info->dist_cm = frame[6];
+    }
+}
+
+// 打印目标信息
+void openmv_print_target_info(TargetInfo_t *target_info)
+{
+    printf("Color: %d, X: %d, Y: %d, Distance: %d cm\n",
+           target_info->color, target_info->x_pos, target_info->y_pos, target_info->dist_cm);
+}
+
+void openmv_track(void)
+{
+    int X_err; // 误差  -160~0~160
+
+    X_err = 160 - target_info.x_pos; // 计算X轴误差
+
+    printf("X_err = %d\n", X_err);
+    if ((X_err > 0) && (X_err < 150))
+    {
+        Motor_Out(1500, -1500);
+    }
+    else if ((X_err < 0) && (X_err > -150))
+    {
+        Motor_Out(-1500, 1500);
     }
 }

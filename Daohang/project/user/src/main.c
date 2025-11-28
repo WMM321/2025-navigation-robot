@@ -57,10 +57,10 @@ void user_init(void)
     tft180_init();      // TFT 初始化
     TB6612_init();      // 电机驱动初始化
 
-    GP10_Init();   // 初始化DX-GP-10
-    beep_init();   // 蜂鸣器初始化
-    HCSR04_Init(); // 超声波初始化
-
+    GP10_Init(); // 初始化DX-GP-10
+    beep_init(); // 蜂鸣器初始化
+                 // HCSR04_Init(); // 超声波初始化
+    printf("Hello!!!\r\n");
     gpio_set_level(LED, 1); // 切换LED状态
     ps2_init();             // PS2手柄初始化
     user_delay_ms(1000);    // 等待手柄初始化完成
@@ -68,7 +68,8 @@ void user_init(void)
     user_delay_ms(500);     // 等待手柄初始化完成
     gpio_toggle_level(LED); // 切换LED状态
 
-    servo_init(); // 舵机初始化
+    servo_init();        // 舵机初始化
+    asr_protocol_init(); // 语音模块初始化
 
     user_delay_ms(100);
     printf("Hello MSPM0G3507!!!\r\n");
@@ -88,6 +89,19 @@ void TEST(void)
     // user_delay_ms(2000);
     // servo_set_angle(SERVO2,10); // 设置舵机到中间位置
     // user_delay_ms(2000);
+    // Motor_Out(5000, 5000); // 电机输出
+    // user_delay_ms(2000);
+    // Motor_Out(0, 0); // 电机输出
+    // user_delay_ms(2000);
+    // Motor_Out(-5000, -5000); // 电机输出
+    // user_delay_ms(2000);
+    // Motor_Out(0, 0); // 电机输出
+    // user_delay_ms(2000);
+
+    // openmv_print_target_info(&target_info);
+    openmv_track(); // 获取目标信息
+    printf("Color: %d, X: %d, Y: %d, Distance: %d cm\n",
+           target_info.color, target_info.x_pos, target_info.y_pos, target_info.dist_cm);
 }
 
 int main(void)
@@ -109,8 +123,8 @@ int main(void)
         user_delay_ms(50);
 
         TEST();
-        // servo_scan(); // 舵机扫描
-        // servo_zhua(); // 抓取动作
+        //  servo_scan(); // 舵机扫描
+        //  servo_zhua(); // 抓取动作
 
         gpio_toggle_level(LED); // 心跳灯
 
@@ -130,7 +144,7 @@ int main(void)
         // {
         //     servo_zhuaqv(); // 抓取动作
         //     PS2_SERVO_FLAG = 0;
-        // }      
+        // }
         if (PS2_Navigation_FLAG)
         {
             GP10_Navigation(26.1254418, 111.3596582); // 导航
