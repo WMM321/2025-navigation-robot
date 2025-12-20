@@ -1,6 +1,6 @@
 #include "zf_common_headfile.h"
 #include "openmv.h"
-#include "wmm_lqtb6612.h"  // 包含电机控制头文件
+#include "wmm_lqtb6612.h" // 包含电机控制头文件
 
 uint8_t openmv_receive_flag = 0; // 接收完成标志
 // 协议缓冲区
@@ -19,6 +19,17 @@ void openmv_uart_init(void)
     openmv_uart_index = 0; // 清空接收缓冲区
 }
 
+/**
+ * @brief OpenMV UART接收中断回调函数
+ * @param state 中断状态，用于判断是接收还是发送中断
+ * @param ptr 指向用户数据的指针（本函数中未使用）
+ * @note 该函数处理来自OpenMV的数据帧，数据帧格式为：
+ *       - 帧头1(OPENMV_FRAME_HEADER1)
+ *       - 帧头2(OPENMV_FRAME_HEADER2)
+ *       - 数据部分
+ *       - 帧尾(OPENMV_FRAME_TAIL)
+ *       当接收到完整数据帧时，会设置接收完成标志并调用数据处理函数
+ */
 void openmv_uart_callback(uint32_t state, void *ptr)
 {
     uint8 data;
@@ -94,8 +105,23 @@ void openmv_print_target_info(TargetInfo_t *target_info)
            target_info->color, target_info->x_pos, target_info->y_pos, target_info->dist_cm);
 }
 
-void openmv_track(void)
+/**
+ * @brief 根据目标颜色进行追踪控制
+ *
+ * @param target_color 目标颜色值
+ #define OPENMV_COLOR_BLUE (0x01)  // 蓝色
+#define OPENMV_COLOR_GREEN (0x02) // 绿色
+#define OPENMV_COLOR_RED (0x03)   // 红色
+
+ */
+void openmv_track(uint8_t target_color)
 {
+    // 判断目标颜色是否与指定颜色匹配
+    if (target_info.color != target_color)
+    {
+        return; // 如果颜色不匹配，则不执行追踪
+    }
+
     int X_err; // 误差  -160~0~160
 
     X_err = 160 - target_info.x_pos; // 计算X轴误差

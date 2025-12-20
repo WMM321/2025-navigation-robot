@@ -57,5 +57,5 @@ void draw_sine_wave_float(void);
 void draw_cosine_wave_float(void);
 void draw_triangle_wave_float(void);
 void draw_square_wave_float(void);
-
+void servo_AutoZhuaqv(void);
 #endif

@@ -53,7 +53,7 @@ void servo_init(void)
         PS2_servo1_duty = 400; // 更新舵机1的占空比
 
         pwm_init(servo_pwm_map[1], SERVO_PWM_FREQ, 600);
-        pwm_init(servo_pwm_map[2], SERVO_PWM_FREQ, 800);
+        pwm_init(servo_pwm_map[2], SERVO_PWM_FREQ, 600);
         pwm_init(servo_pwm_map[3], SERVO_PWM_FREQ, 800); // 爪子
     }
 
@@ -234,6 +234,37 @@ void servo_zhua(void)
     // user_delay_ms(1000);
 }
 
+void servo_AutoZhuaqv(void)
+{
+     servo_set_angle(SERVO4, 90);
+     
+     uint8 i;
+    for (i = 90; i < 180; i++) // 机械臂趴下
+    {
+        servo_set_angle(SERVO2, i);
+        user_delay_ms(10);
+        // servo_set_angle(SERVO3, 180 - i);//90-->0----小车
+        servo_set_angle(SERVO3, i); // 90-->180----小车
+        user_delay_ms(10);
+    }
+    user_delay_ms(1000);
+
+   // 抓取
+
+   servo_set_angle(SERVO4, 135);
+    user_delay_ms(1000);
+
+    for (i = 180; i > 90; i--) // 机械臂抬起
+    {
+        servo_set_angle(SERVO2, i);
+        user_delay_ms(10);
+        // servo_set_angle(SERVO3, 180 - i);//0-->90----小车
+        servo_set_angle(SERVO3, i); // 180-->90----小车
+        user_delay_ms(10);
+    }
+    user_delay_ms(1000);
+
+}
 // 归位
 void servo_guiwei(void)
 {

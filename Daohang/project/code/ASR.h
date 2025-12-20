@@ -44,12 +44,15 @@
 
 // 典型播报语词条ID定义（预留扩展空间）
 #define ASR_BROADCAST_RED    (0x5F)          // 这是红色
+#define ASR_BROADCAST_BLUE   (0x60)          // 这是蓝色
+#define ASR_BROADCAST_GREEN  (0x61)          // 这是绿色
 #define ASR_BROADCAST_INIT   (0x67)          // 初始化完成
 #define ASR_BROADCAST_WASTE  (0x8A)          // 这是卫生纸,属于干垃圾
 
 // 全局变量声明
 extern uint8 asr_rx_buffer[ASR_PROTOCOL_LEN];
 extern uint8 asr_rx_index;
+extern uint8 openmv_track_color; // 追踪颜色
 
 // 函数声明
 extern void asr_protocol_init(void);
@@ -57,6 +60,7 @@ extern void asr_send_command(uint8 func_id, uint8 data_id);
 extern void asr_parse_protocol(uint8 *frame);
 extern void asr_receive_handler(void);
 extern void asr_uart_callback(uint32_t state, void *ptr);
+extern void asr_speak_color(uint8 color); // 播报颜色
 
 #endif
 

@@ -41,7 +41,7 @@ void openmv_data_process(uint8_t *frame, TargetInfo_t *target_info); // 解析�
 void openmv_uart_callback(uint32_t state, void *ptr);
 void openmv_print_target_info(TargetInfo_t *target_info); // 打印目标信息
 
-void openmv_track(void); // OpenMV追踪功能
+void openmv_track(uint8_t target_color); // OpenMV追踪功能
 
 extern uint8_t openmv_receive_flag;
 extern TargetInfo_t target_info; // OpenMV目标信息

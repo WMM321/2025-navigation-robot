@@ -39,6 +39,7 @@
 // **************************** 代码区域 ****************************
 
 #define LED (B22) // 板载LED
+int temp = -1;
 
 void user_init(void)
 {
@@ -99,7 +100,7 @@ void TEST(void)
     // user_delay_ms(2000);
 
     // openmv_print_target_info(&target_info);
-    openmv_track(); // 获取目标信息
+    openmv_track(openmv_track_color); // 获取目标信息
     printf("Color: %d, X: %d, Y: %d, Distance: %d cm\n",
            target_info.color, target_info.x_pos, target_info.y_pos, target_info.dist_cm);
 }
@@ -140,14 +141,23 @@ int main(void)
             servo_zhua(); // 机械臂动作
             PS2_SERVO_FLAG = 0;
         }
+
+        if (temp != target_info.color)
+        {
+            temp = target_info.color;
+            asr_speak_color(temp); // 语音模块识别颜色
+
+            printf("target color change:%d\r\n", temp);
+        }
+
         // else if (PS2_SERVO_FLAG == 3 & PS2_START_FLAG == 1)
         // {
         //     servo_zhuaqv(); // 抓取动作
         //     PS2_SERVO_FLAG = 0;
         // }
-        if (PS2_Navigation_FLAG)
-        {
-            GP10_Navigation(26.1254418, 111.3596582); // 导航
-        }
+        // if (PS2_Navigation_FLAG)
+        // {
+        //     GP10_Navigation(26.1254418, 111.3596582); // 导航
+        // }
     }
 }

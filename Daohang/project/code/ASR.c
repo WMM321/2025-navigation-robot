@@ -4,6 +4,7 @@
 // 协议接收缓冲区
 uint8 asr_rx_buffer[ASR_PROTOCOL_LEN]; // 接收缓冲区
 uint8 asr_rx_index = 0;                // 接收数据索引
+uint8 openmv_track_color = 0;          // 追踪颜色
 
 /**
  * @brief 初始化ASR语音模块通信协议
@@ -92,31 +93,31 @@ void asr_parse_protocol(uint8 *frame)
             case 0x03: /* 命令ID 3 处理 */
                 printf("Command 0x03 received\r\n");
                 break;
-            case 0x04: /* 前进 */
+            case 0x04: /* 小车前进 */
                 printf("Command 0x04 received\r\n");
                 Motor_Out(5000, 5000); // 电机输出
                 user_delay_ms(2000);
                 Motor_Out(0, 0); // 电机输出
                 break;
-            case 0x05: /* 后退 */
+            case 0x05: /* 小车后退 */
                 printf("Command 0x05 received\r\n");
                 Motor_Out(-5000, -5000); // 电机输出
                 user_delay_ms(2000);
                 Motor_Out(0, 0); // 电机输出
                 break;
-            case 0x06: /* 左转 */
+            case 0x06: /* 小车左转 */
                 printf("Command 0x06 received\r\n");
                 Motor_Out(-1500, 1500); // 电机输出
                 user_delay_ms(2000);
                 Motor_Out(0, 0); // 电机输出
                 break;
-            case 0x07: /* 右转 */
+            case 0x07: /* 小车右转 */
                 printf("Command 0x07 received\r\n");
                 Motor_Out(1500, -1500);
                 user_delay_ms(2000);
                 Motor_Out(0, 0);
                 break;
-
+                /********************************************************************************* */
             case 0x2B: /* 夹紧 */
                 printf("Command 0x2B received\r\n");
                 servo_set_angle(SERVO4, 135);
@@ -125,6 +126,25 @@ void asr_parse_protocol(uint8 *frame)
                 printf("Command 0x2C received\r\n");
                 servo_set_angle(SERVO4, 90); // 松开
                 break;
+            /********************************************************************************* */
+            case 0x49: /* 开始追踪红色 */
+                printf("Command 0x49 received\r\n");
+                openmv_track_color = OPENMV_COLOR_RED;
+                break;
+            case 0x4A: /* 开始追踪绿色 */
+                printf("Command 0x4A received\r\n");
+                openmv_track_color = OPENMV_COLOR_GREEN;
+                break;
+            case 0x4B: /* 开始追踪蓝色 */
+                printf("Command 0x4B received\r\n");
+                openmv_track_color = OPENMV_COLOR_BLUE;
+                break;
+            case 0x4E: /* 夹取红色*/
+                printf("Command 0x49 received\r\n");
+               // servo_AutoZhuaqv();
+                break;
+
+                /********************************************************************************* */
 
             default: /* 未知命令ID处理 */
                 break;
@@ -186,6 +206,26 @@ void asr_uart_callback(uint32_t state, void *ptr)
                 memset(asr_rx_buffer, 0, ASR_PROTOCOL_LEN);
             }
         }
+    }
+}
+
+// 语音播报识别到的颜色
+void asr_speak_color(uint8 color)
+{
+    switch (color)
+    {
+    case OPENMV_COLOR_RED:
+        asr_send_command(ASR_FUNC_BROADCAST, ASR_BROADCAST_RED);
+        asr_send_broadcast(ASR_BROADCAST_RED);
+        break;
+    case OPENMV_COLOR_GREEN:
+        asr_send_command(ASR_FUNC_BROADCAST, ASR_BROADCAST_GREEN);
+        asr_send_broadcast(ASR_BROADCAST_GREEN);
+        break;
+    case OPENMV_COLOR_BLUE:
+        asr_send_command(ASR_FUNC_BROADCAST, ASR_BROADCAST_BLUE);
+        asr_send_broadcast(ASR_BROADCAST_BLUE);
+        break;
     }
 }
 
