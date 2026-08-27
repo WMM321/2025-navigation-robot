@@ -86,3 +86,6 @@ dkms.conf
 *.uvguix.*
 uv4.log.lock
 Daohang/project/keil/Target
+
+# 放行GPS调试日志（覆盖上方通配的 *.log 规则）
+!GPS调试日志/*.log
