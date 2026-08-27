@@ -81,3 +81,8 @@ dkms.conf
 *.zip
 #忽略成员模块目录
 成员模块/*
+
+# Keil MDK 本机临时文件（2026-08 结构清理）
+*.uvguix.*
+uv4.log.lock
+Daohang/project/keil/Target
