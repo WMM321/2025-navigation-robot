@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Build & Development
 
 - **IDE:** Keil MDK 5.37
-- **Project file:** [SeekFree_MSPM0G3507_Device_Library.uvprojx](Daohang/project/keil/SeekFree_MSPM0G3507_Device_Library.uvprojx)
+- **Project file:** [SeekFree_MSPM0G3507_Device_Library.uvprojx](project/keil/SeekFree_MSPM0G3507_Device_Library.uvprojx)
 - **Target MCU:** MSPM0G3507, clocked at 80MHz
 - **Build:** Open the `.uvprojx` in Keil and press F7 (Build) / F8 (Download+Debug)
 - **Debug serial:** UART0, outputs via `printf()` in `debug_init()`
@@ -65,7 +65,7 @@ main.c
 | PWM TIM_A1  | 50Hz   | Servo 1/2 (CH0=B4, CH1=B5)        |
 | PWM TIM_G6  | 50Hz   | Servo 3/4 (CH0=A21, CH1=A30)      |
 
-### Key ISR responsibilities ([isr.c](Daohang/project/user/src/isr.c))
+### Key ISR responsibilities ([isr.c](project/user/src/isr.c))
 
 - `TIMG0_IRQHandler` — encoder count → speed conversion at 50ms
 - `TIMG7_IRQHandler` — PS2 data read, key dispatch, motor PID output
@@ -74,7 +74,7 @@ main.c
 - `UART2_IRQHandler` — GPS NMEA byte-by-byte parsing (calls `GP10_uart_callback()`)
 - `UART1_IRQHandler` — OpenMV frame reception (calls `openmv_uart_callback()`) + wireless module
 
-### Main loop ([main.c:108-163](Daohang/project/user/src/main.c#L108-L163))
+### Main loop ([main.c:108-163](project/user/src/main.c#L108-L163))
 
 ```
 init → Static_Display → while(1):
@@ -102,7 +102,7 @@ init → Static_Display → while(1):
 
 ## Navigation
 
-`GP10_Navigation(target_lat, target_lon)` in [DX-GP-10.c](Daohang/project/code/DX-GP-10.c) implements GPS waypoint navigation:
+`GP10_Navigation(target_lat, target_lon)` in [DX-GP-10.c](project/code/DX-GP-10.c) implements GPS waypoint navigation:
 - Parses `$GNRMC` for current position + heading
 - Haversine distance calculation
 - Bearing calculation with 360° wrap handling
@@ -138,9 +138,9 @@ Color broadcast: `asr_speak_color()` maps OpenMV color → broadcast DataID (red
 
 ## Important Constraints
 
-- **Stack:** The startup file stack size was increased from 0x400 to 0x1000 (see [main.c:36](Daohang/project/user/src/main.c#L36)).
-- **TFT180 pin mapping:** Modified from default — see [main.c:37](Daohang/project/user/src/main.c#L37).
-- **Restricted pins:** See [尽量不要使用的引脚.txt](Daohang/project/尽量不要使用的引脚.txt) for pins to avoid.
+- **Stack:** The startup file stack size was increased from 0x400 to 0x1000 (see [main.c:36](project/user/src/main.c#L36)).
+- **TFT180 pin mapping:** Modified from default — see [main.c:37](project/user/src/main.c#L37).
+- **Restricted pins:** See [尽量不要使用的引脚.txt](project/尽量不要使用的引脚.txt) for pins to avoid.
 - **PS2 must NOT be in an ISR:** `ps2_get_data()` uses `system_delay_us()` which conflicts with SysTick — it MUST run only from the main timer callback (TIMG7), not from any hardware ISR directly.
-- **Member modules** ([成员模块/](成员模块/)) contain individual teammate code (ultrasonic, robotic arm, angle control, PS2 parsing) — excluded from git via `.gitignore`.
+- **Member modules** (teammate code: ultrasonic, robotic arm, angle control, PS2 parsing) were archived outside the repository before open-sourcing — they are not part of this repo.
 - **GPS debug logs** in [GPS调试日志/](GPS调试日志/) contain raw NMEA captures for testing.

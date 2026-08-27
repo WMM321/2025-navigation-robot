@@ -4,7 +4,7 @@
             "name": "Win32",
             "includePath": [
                 "${default}",
-                "${workspaceFolder}/Daohang/libraries/zf_common"
+                "${workspaceFolder}/libraries/zf_common"
             ],
             "defines": [
                 "_DEBUG",
