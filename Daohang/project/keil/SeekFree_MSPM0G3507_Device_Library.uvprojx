@@ -415,16 +415,6 @@
               <FilePath>..\code\wmm_lqtb6612.c</FilePath>
             </File>
             <File>
-              <FileName>key.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\key.c</FilePath>
-            </File>
-            <File>
-              <FileName>LF04.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\LF04.c</FilePath>
-            </File>
-            <File>
               <FileName>openmv.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\code\openmv.c</FilePath>
@@ -435,19 +425,9 @@
               <FilePath>..\code\servo.c</FilePath>
             </File>
             <File>
-              <FileName>tuoluoyi.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\tuoluoyi.c</FilePath>
-            </File>
-            <File>
               <FileName>user_code.h</FileName>
               <FileType>1</FileType>
               <FilePath>..\code\user_code.h</FilePath>
-            </File>
-            <File>
-              <FileName>wirelessuart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\code\wirelessuart.c</FilePath>
             </File>
             <File>
               <FileName>DX-GP-10.c</FileName>
