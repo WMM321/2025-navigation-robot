@@ -157,7 +157,7 @@ int main(void)
         // }
         // if (PS2_Navigation_FLAG)
         // {
-        //     GP10_Navigation(26.1254418, 111.3596582); // 导航
+        //     GP10_Navigation(30.0000000, 120.0000000); // 导航（示例坐标，替换为实际航点）
         // }
     }
 }

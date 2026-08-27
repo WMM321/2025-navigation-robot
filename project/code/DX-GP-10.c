@@ -339,9 +339,10 @@ float calculate_bearing(float lat1, float lon1, float lat2, float lon2)
  *       - BASE_SPEED：电机基础速度
  */
 
-// A N2612.54418      E11135.96582
-// B N2612.54272      E11135.97949
-// C N2612.54516      E11135.97265
+// 测试航点示例（ddmm.mmmmm 格式，替换为实际场地坐标）：
+// A N3000.00000      E12000.00000
+// B N3000.00200      E12000.00200
+// C N3000.00100      E12000.00400
 
 
 uint8 GP10_Navigation(float target_lat, float target_lon)

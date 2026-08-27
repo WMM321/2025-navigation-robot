@@ -85,7 +85,9 @@ dkms.conf
 # Keil MDK 本机临时文件（2026-08 结构清理）
 *.uvguix.*
 uv4.log.lock
-project/keil/Target
 
-# 放行GPS调试日志（覆盖上方通配的 *.log 规则）
-!GPS调试日志/*.log
+
+# 开源补充：本机工作区与Keil插件生成目录
+*.code-workspace
+project/keil/.vscode/
+GPS调试日志/

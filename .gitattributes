@@ -1,0 +1,10 @@
+* text=auto
+*.bat text eol=crlf
+*.uvprojx text
+*.uvoptx text
+*.sct text
+*.ini text
+*.png binary
+*.jpg binary
+*.pdf binary
+*.a binary
