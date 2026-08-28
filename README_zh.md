@@ -7,6 +7,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/img/robot.jpg" width="420" alt="导航机器人实物" />
+</p>
+
 ## 功能总览
 
 | 功能 | 模块 | 交互方式 |

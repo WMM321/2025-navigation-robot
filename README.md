@@ -6,6 +6,10 @@ English | [简体中文](README_zh.md)
 
 ---
 
+<p align="center">
+  <img src="docs/img/robot.jpg" width="420" alt="Navigation robot" />
+</p>
+
 ## Features
 
 | Function | Module | Interface |
